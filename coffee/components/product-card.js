@@ -1,3 +1,4 @@
+import { LocalizedProductText } from "@/components/localized-product-text";
 import { ResponsiveProductImage } from "./responsive-product-image";
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
@@ -35,7 +36,7 @@ export function ProductCard({ product, priority = false }) {
 
         <Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="block">
           <h3 className="line-clamp-3 min-h-[2.8rem] text-sm font-semibold leading-snug text-slate-900 md:text-base">
-            {code ? `${code} ${displayProductName(product.name)}` : displayProductName(product.name)}
+            {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
           </h3>
         </Link>
 

@@ -1,3 +1,4 @@
+import { T } from "@/components/site-language";
 import { ResponsiveProductImage as Image } from "@/coffee/components/responsive-product-image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Box, Palette, Snowflake, ThermometerSun } from "lucide-react";
@@ -12,18 +13,13 @@ export function InsulatedTumblersView({ products, customization }) {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/10"/>
         <div className="relative mx-auto flex max-w-7xl items-center px-4 py-6 sm:min-h-[320px] sm:px-6 sm:py-10 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-200 sm:text-sm">Custom stainless steel drinkware</p>
-            <h1 className="mt-2 font-serif text-3xl leading-tight sm:mt-4 sm:text-5xl">Tumbler</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:mt-5 sm:text-lg sm:leading-8">
-              Vacuum-insulated mugs for cafes, lifestyle brands, corporate gifting, and retail programs. Customise the colour, logo, finish, and packaging for your project.
-            </p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-200 sm:text-sm"><T>{"Custom stainless steel drinkware"}</T></p>
+            <h1 className="mt-2 font-serif text-3xl leading-tight sm:mt-4 sm:text-5xl"><T>{"Tumbler"}</T></h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:mt-5 sm:text-lg sm:leading-8"><T>{"Vacuum-insulated mugs for cafes, lifestyle brands, corporate gifting, and retail programs. Customise the colour, logo, finish, and packaging for your project."}</T></p>
             <div className="mt-8 hidden flex-wrap gap-3 sm:flex">
-              {featured ? (<Link href={`/coffee-mug/${featured.slug}`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-slate-950">
-                  Explore a tumbler <ArrowRight size={18}/>
+              {featured ? (<Link href={`/coffee-mug/${featured.slug}`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-slate-950"><T>{"Explore a tumbler"}</T><ArrowRight size={18}/>
                 </Link>) : null}
-              <a href="#quote" className="rounded-full border border-white/70 px-5 py-3 font-bold text-white hover:bg-white/10">
-                Request a quote
-              </a>
+              <a href="#quote" className="rounded-full border border-white/70 px-5 py-3 font-bold text-white hover:bg-white/10"><T>{"Request a quote"}</T></a>
             </div>
           </div>
         </div>
@@ -43,12 +39,12 @@ export function InsulatedTumblersView({ products, customization }) {
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-14 lg:px-8">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700">{products.length} styles · Custom branding</p>
-            <h2 className="mt-2 text-xl font-extrabold sm:text-3xl">Shop insulated tumblers</h2>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-700">{products.length}<T>{"styles · Custom branding"}</T></p>
+            <h2 className="mt-2 text-xl font-extrabold sm:text-3xl"><T>{"Shop insulated tumblers"}</T></h2>
           </div>
-          <p className="hidden max-w-xl text-slate-600 sm:block">Compare capacities and colours, choose your options, and build one inquiry for your full collection.</p>
+          <p className="hidden max-w-xl text-slate-600 sm:block"><T>{"Compare capacities and colours, choose your options, and build one inquiry for your full collection."}</T></p>
         </div>
-        {products.length ? (<CollectionProducts products={products}/>) : (<div className="rounded-md border border-slate-200 bg-white p-8 text-slate-600">The first insulated tumbler is being prepared.</div>)}
+        {products.length ? (<CollectionProducts products={products}/>) : (<div className="rounded-md border border-slate-200 bg-white p-8 text-slate-600"><T>{"The first insulated tumbler is being prepared."}</T></div>)}
       </section>
 
       <RecentWorkPreview />
@@ -67,8 +63,8 @@ export function InsulatedTumblersView({ products, customization }) {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
             <Snowflake className="text-emerald-300" size={34}/>
-            <h2 className="mt-4 text-3xl font-extrabold">Built for custom brand programs</h2>
-            <p className="mt-4 max-w-xl leading-7 text-white/75">Choose laser engraving, silk screen, heat transfer, or UV printing. We can also match custom colours and prepare retail-ready or gift packaging.</p>
+            <h2 className="mt-4 text-3xl font-extrabold"><T>{"Built for custom brand programs"}</T></h2>
+            <p className="mt-4 max-w-xl leading-7 text-white/75"><T>{"Choose laser engraving, silk screen, heat transfer, or UV printing. We can also match custom colours and prepare retail-ready or gift packaging."}</T></p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Detail title="Logo methods" body="Laser, silk screen, heat transfer, and UV printing"/>

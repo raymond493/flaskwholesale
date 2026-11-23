@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/site-language";
 import { useEffect, useState, useRef } from "react";
 import { Send } from "lucide-react";
 import { validateRfq } from "@/coffee/lib/rfq";
@@ -109,34 +110,34 @@ export function RfqForm({ products, defaultProduct }) {
     }
     return (<form onSubmit={submit} className="rounded-lg border border-black/10 bg-cream p-5 shadow-soft sm:p-8">
       <div className="mb-6">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus">Custom quote</p>
-        <h2 className="mt-2 text-3xl font-bold">Request custom pricing</h2>
-        <p className="mt-2 text-ink/70">Tell us your product specifications, quantity, delivery location, and logo needs. We will reply with a tailored international quote.</p>
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus"><T>{"Custom quote"}</T></p>
+        <h2 className="mt-2 text-3xl font-bold"><T>{"Request custom pricing"}</T></h2>
+        <p className="mt-2 text-ink/70"><T>{"Tell us your product specifications, quantity, delivery location, and logo needs. We will reply with a tailored international quote."}</T></p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-3 sm:col-span-2">
-          <p className="font-semibold">Products & sizes (optional)</p>
+          <p className="font-semibold"><T>{"Products & sizes (optional)"}</T></p>
           {rows.map((row, index) => {
             const product = cmProducts.find((p) => p.id === row.product);
             const options = optionsFor(product);
             return <div key={index} className="space-y-3 rounded-lg border border-black/10 bg-white p-3">
               <Field label="Product"><select value={row.product} onChange={(e) => changeRow(index, { product: e.target.value, option: "" })} className="w-full min-w-0 rounded-md border border-black/15 px-3 py-3">
-                <option value="">Choose a product</option>
+                <option value=""><T>{"Choose a product"}</T></option>
                 {cmProducts.map((p) => <option key={p.id} value={p.id}>{productCode(p.slug || "")} · {p.name}</option>)}
               </select></Field>
               {product ? <p className="text-sm leading-relaxed text-slate-600">{productCode(product.slug || "")} · {product.name}</p> : null}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Size / lid option"><select value={row.option || (options.length === 1 ? options[0] : "")} onChange={(e) => changeRow(index, { option: e.target.value })} className="w-full rounded-md border border-black/15 px-3 py-3">
-                  <option value="">Choose an option</option>{options.map((o) => <option key={o} value={o}>{o}</option>)}
+                  <option value=""><T>{"Choose an option"}</T></option>{options.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select></Field>
                 <Field label="Quantity"><input type="number" min="1" step="1" value={row.quantity} onChange={(e) => changeRow(index, { quantity: e.target.value })} className="w-full rounded-md border border-black/15 px-3 py-3" /></Field>
               </div>
-              {rows.length > 1 ? <button type="button" onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="text-sm text-red-700">Remove</button> : null}
+              {rows.length > 1 ? <button type="button" onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="text-sm text-red-700"><T>{"Remove"}</T></button> : null}
             </div>;
           })}
           {errors.productName ? <p role="alert" className="text-sm text-red-700">{errors.productName}</p> : null}
-          <button type="button" onClick={() => setRows((current) => [...current, { product: "", option: "", quantity: "1" }])} className="rounded-full border border-eucalyptus px-4 py-2 font-semibold text-eucalyptus">+ Add another product / size</button>
+          <button type="button" onClick={() => setRows((current) => [...current, { product: "", option: "", quantity: "1" }])} className="rounded-full border border-eucalyptus px-4 py-2 font-semibold text-eucalyptus"><T>{"+ Add another product / size"}</T></button>
         </div>
         <Field label="Name" error={errors.name}>
           <input value={form.name} onChange={(event) => updateField("name", event.target.value)} className="w-full rounded-md border border-black/15 px-3 py-2"/>
@@ -167,15 +168,15 @@ export function RfqForm({ products, defaultProduct }) {
         <span className="mt-1 block text-xs text-slate-500">{emailReady?"Artwork is included with your email inquiry. Up to 2 MB.":"Attach your artwork in WhatsApp. Up to 2 MB."}</span>
       </Field>
 
-      <div className="hidden" aria-hidden="true"><label>Leave empty<input tabIndex={-1} autoComplete="off" value={form.website||""} onChange={event=>updateField("website",event.target.value)}/></label></div>
+      <div className="hidden" aria-hidden="true"><label><T>{"Leave empty"}</T><input tabIndex={-1} autoComplete="off" value={form.website||""} onChange={event=>updateField("website",event.target.value)}/></label></div>
       <button type="submit" disabled={status === "sending"||status==="sent"||Boolean(errors.artwork)} className="mt-5 inline-flex items-center gap-2 rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white disabled:opacity-60">
         <Send size={18}/>
         {status === "sending" ? "Sending..." : status==="sent"?"Inquiry sent":status==="error"?"Retry original inquiry":emailReady?"Send email inquiry":"Continue on WhatsApp"}
       </button>
 
-      {emailReady?<button type="button" onClick={continueWhatsApp} className="ml-4 mt-5 text-sm underline">Prefer WhatsApp?</button>:null}
-      {status === "sent" && receipt ? <div role="status" className="mt-5 rounded-xl bg-white p-5"><p className="font-semibold text-eucalyptus">Your email inquiry has been submitted. We will reply to your email.</p><p className="mt-2 text-sm">Reference: {receipt.reference}<br/>Model / SKU: {receipt.modelSummary}</p></div> : null}
-      {status === "error" ? <p role="alert" className="mt-4 font-semibold text-red-700">{sendError} Your form has not been cleared.</p> : null}
+      {emailReady?<button type="button" onClick={continueWhatsApp} className="ml-4 mt-5 text-sm underline"><T>{"Prefer WhatsApp?"}</T></button>:null}
+      {status === "sent" && receipt ? <div role="status" className="mt-5 rounded-xl bg-white p-5"><p className="font-semibold text-eucalyptus"><T>{"Your email inquiry has been submitted. We will reply to your email."}</T></p><p className="mt-2 text-sm"><T>{"Reference:"}</T>{receipt.reference}<br/><T>{"Model / SKU:"}</T>{receipt.modelSummary}</p></div> : null}
+      {status === "error" ? <p role="alert" className="mt-4 font-semibold text-red-700">{sendError}<T>{"Your form has not been cleared."}</T></p> : null}
     </form>);
 }
 function fileToBase64(file) {
@@ -188,7 +189,7 @@ function fileToBase64(file) {
 }
 function Field({ label, error, className = "", children }) {
     return (<label className={`block ${className}`}>
-      <span className="mb-1 block text-sm font-semibold">{label}</span>
+      <span className="mb-1 block text-sm font-semibold"><T>{label}</T></span>
       {children}
       {error ? <span className="mt-1 block text-sm font-semibold text-red-700">{error}</span> : null}
     </label>);

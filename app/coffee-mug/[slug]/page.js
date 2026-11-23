@@ -1,3 +1,5 @@
+import { T } from "@/components/site-language";
+import { LocalizedProductText } from "@/components/localized-product-text";
 import { RecentWorkPreview } from "@/components/RecentWork";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -59,16 +61,16 @@ export default async function ProductPage({ params }) {
           <div className="min-w-0 md:col-start-2 md:row-start-1">
             <p className="hidden text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus md:block">{product.eyebrow}</p>
             <h1 className="font-serif text-2xl leading-tight sm:text-4xl md:mt-3">
-              {code ? `${code} ${displayProductName(product.name)}` : displayProductName(product.name)}
+              {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
             </h1>
-            <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block">{product.shortDescription || product.description}</p>
+            <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><LocalizedProductText code={code} field="summary">{product.shortDescription || product.description}</LocalizedProductText></p>
           </div>
           <div className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">
             <ProductGallery images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name}/>
           </div>
           <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-2">
               <ProductQuoteConfigurator productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} moq={product.moq}/>
-            <p className="mt-6 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden">{product.shortDescription || product.description}</p>
+            <p className="mt-6 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><LocalizedProductText code={code} field="summary">{product.shortDescription || product.description}</LocalizedProductText></p>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.sample ? <AddSampleButton product={product}/> : null}
               {typeof product.fromPriceAud === "number" ? <Link href="#quote" className="rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white">Request custom quote</Link> : null}
@@ -90,7 +92,7 @@ export default async function ProductPage({ params }) {
           <div className="mt-4 grid gap-3">
             {product.features.map((feature) => (<div key={feature} className="flex items-center gap-3 rounded-md bg-white p-4 shadow-sm">
                 <CheckCircle2 className="text-eucalyptus" size={20}/>
-                <span className="font-semibold">{feature}</span>
+                <span className="font-semibold"><T>{feature}</T></span>
               </div>))}
           </div>
         </div>
@@ -108,9 +110,9 @@ export default async function ProductPage({ params }) {
               </thead>
               <tbody>
                 {product.variants.map((variant) => (<tr key={`${variant.name}-${variant.wallType}`} className="border-b border-black/10">
-                    <td className="p-3 font-semibold">{variant.size}</td>
-                    <td className="p-3">{variant.wallType}</td>
-                    <td className="p-3">{variant.material}</td>
+                    <td className="p-3 font-semibold"><T>{variant.size}</T></td>
+                    <td className="p-3"><T>{variant.wallType}</T></td>
+                    <td className="p-3"><T>{variant.material}</T></td>
                     {product.moq > 0 ? <td className="p-3">{variant.moq.toLocaleString("en-AU")}</td> : null}
                   </tr>))}
               </tbody>
@@ -135,5 +137,5 @@ export default async function ProductPage({ params }) {
     </main>);
 }
 function Trust({ icon: Icon, label }) {
-    return <div className="flex items-center gap-2 text-sm font-semibold text-slate-600"><Icon size={18} className="text-emerald-700"/>{label}</div>;
+    return <div className="flex items-center gap-2 text-sm font-semibold text-slate-600"><Icon size={18} className="text-emerald-700"/><T>{label}</T></div>;
 }

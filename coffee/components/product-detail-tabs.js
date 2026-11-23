@@ -1,4 +1,5 @@
 "use client";
+import { useSiteTranslation } from "@/components/site-language";
 import { useMemo, useState } from "react";
 import { parseSpecItems } from "@/coffee/lib/specifications";
 const tabs = [
@@ -7,6 +8,8 @@ const tabs = [
     { id: "description", label: "Description" }
 ];
 export function ProductDetailTabs({ specificationsText, faqText, detailText }) {
+    const t=useSiteTranslation();
+    specificationsText=(specificationsText || "").split("\n").map(t).join("\n");faqText=(faqText || "").split("\n").map(t).join("\n");detailText=(detailText || "").split("\n").map(t).join("\n");
     const [activeTab, setActiveTab] = useState("specifications");
     const specItems = useMemo(() => parseSpecItems(specificationsText), [specificationsText]);
     const faqItems = useMemo(() => parseFaqItems(faqText), [faqText]);
@@ -16,7 +19,7 @@ export function ProductDetailTabs({ specificationsText, faqText, detailText }) {
         {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (<button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={`rounded-full border px-7 py-3 text-lg font-bold transition md:px-10 md:text-xl ${isActive ? "border-slate-950 bg-white text-slate-950" : "border-transparent bg-[#f4f5f6] text-slate-700 hover:bg-white"}`}>
-              {tab.label}
+              {t(tab.label)}
             </button>);
         })}
       </div>

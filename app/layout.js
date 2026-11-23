@@ -1,3 +1,4 @@
+import { SiteLanguageProvider } from "@/components/site-language";
 import "@/src/styles.css";
 import "@/src/content.css";
 import "@/src/recent-work.css";
@@ -15,5 +16,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><body><GoogleAnalytics /><CurrencyProvider><Header /><main>{children}</main><Footer /></CurrencyProvider></body></html>;
+  return <html lang="en"><body><GoogleAnalytics /><SiteLanguageProvider><CurrencyProvider><Header /><main>{children}</main><Footer /></CurrencyProvider></SiteLanguageProvider></body></html>;
 }
