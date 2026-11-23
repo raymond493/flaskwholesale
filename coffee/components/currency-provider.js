@@ -57,5 +57,5 @@ export function CurrencyProvider({children}) {
 export function useCurrency() { return useContext(Context); }
 export function CurrencySelector(){
   const {currency,selectCurrency}=useCurrency();
-  return <label className="currency-switch"><Globe2 size={17} aria-hidden="true"/><select aria-label="Currency" value={currency} onChange={event=>selectCurrency(event.target.value)}>{supportedCurrencies.map(code=><option key={code} value={code}>{code}</option>)}</select></label>;
+  return <label className="currency-switch"><select aria-label="Currency" value={currency} onChange={event=>selectCurrency(event.target.value)}>{supportedCurrencies.map(code=><option key={code} value={code}>{code}</option>)}</select></label>;
 }

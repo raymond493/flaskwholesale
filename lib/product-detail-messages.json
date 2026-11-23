@@ -316,7 +316,7 @@
   ],
   "A broad range of stock colours is shown, including black, white, cream, stainless steel, grey, blue, green, purple, red, orange, yellow, and pink tones. Current stock is confirmed before ordering.": [
     "Se muestra una amplia gama de colores, incluyendo negro, blanco, crema, acero inoxidable, gris, azul, verde, púrpura, rojo, naranja, amarillo y rosa. El stock actual se confirma antes de ordenar.",
-    "Eine breite Palette von Stockfarben wird gezeigt, darunter schwarz, weiß, creme, Edelstahl, grau, blau, grün, lila, rot, orange, gelb und rosa Töne. Aktuelle Lager wird vor der Bestellung bestätigt.",
+    "Eine breite Palette von Standardfarben wird gezeigt, darunter schwarz, weiß, creme, Edelstahl, grau, blau, grün, lila, rot, orange, gelb und rosa Töne. Aktuelle Lager wird vor der Bestellung bestätigt.",
     "Une large gamme de couleurs de stock est présentée, y compris les tons noir, blanc, crème, acier inoxydable, gris, bleu, vert, violet, rouge, orange, jaune et rose. Le stock actuel est confirmé avant commande."
   ],
   "A compact handled mug for cafes, offices, gifts, and retail": [
@@ -421,12 +421,12 @@
   ],
   "Available stock colours can be discussed when preparing your quotation.": [
     "Los colores disponibles se pueden discutir al preparar su presupuesto.",
-    "Verfügbare Stockfarben können bei der Erstellung Ihres Angebots besprochen werden.",
+    "Verfügbare Standardfarben können bei der Erstellung Ihres Angebots besprochen werden.",
     "Les couleurs disponibles peuvent être discutées lors de la préparation de votre devis."
   ],
   "Available stock colours can usually be mixed under the same mug model. Final colour quantities are confirmed before ordering.": [
     "Los colores disponibles se pueden mezclar normalmente bajo el mismo modelo de taza. Las cantidades finales de color se confirman antes de ordenar.",
-    "Erhältliche Stockfarben können in der Regel unter dem gleichen Bechermodell gemischt werden. Endgültige Farbmengen werden vor der Bestellung bestätigt.",
+    "Erhältliche Standardfarben können in der Regel unter dem gleichen Bechermodell gemischt werden. Endgültige Farbmengen werden vor der Bestellung bestätigt.",
     "Les couleurs disponibles peuvent généralement être mélangées sous le même modèle de tasse. Les quantités de couleur finales sont confirmées avant la commande."
   ],
   "Base": [
@@ -466,7 +466,7 @@
   ],
   "Brand-ready smooth finish": [
     "Acabado liso listo para la marca",
-    "Brand-ready glattes Finish",
+    "Glatte Oberfläche für individuelle Markenlogos",
     "Finition lisse prête pour la marque"
   ],
   "Built for custom brand programs": [
@@ -605,9 +605,9 @@
     "Capacité classique de 20oz"
   ],
   "Clear drinking lid": [
-    "Tapa limpia para beber",
-    "Klarer Trinkdeckel",
-    "Couvercle à boire clair"
+    "Tapa transparente para beber",
+    "Transparenter Trinkdeckel",
+    "Couvercle transparent pour boire"
   ],
   "Clear dual-opening lid": [
     "Tapa transparente de doble apertura",
@@ -625,9 +625,9 @@
     "Couvercle poussoir clair avec ouverture coulissante à boire"
   ],
   "Clear slide lid": [
-    "Tapa transparente de la diapositiva",
-    "Klarer Schiebedeckel",
-    "Vider le couvercle de la diapositive"
+    "Tapa deslizante transparente",
+    "Transparenter Schiebedeckel",
+    "Couvercle coulissant transparent"
   ],
   "Clear sliding lid": [
     "Tapa deslizante transparente",
@@ -715,9 +715,9 @@
     "Le contenu est en cours de préparation pour ce produit."
   ],
   "Cup-holder-friendly base": [
-    "Base compatible con el portavasos",
-    "Cup-holder-freundliche Basis",
-    "Base conviviale pour les porteurs de coupe"
+    "Base compatible con portavasos",
+    "Standfläche passend für Getränkehalter",
+    "Base adaptée aux porte-gobelets"
   ],
   "Cup-holder-friendly tapered base": [
     "Base cónica amigable con el portavasos",
@@ -876,7 +876,7 @@
   ],
   "Dual-drink lid with direct-sip opening and dust-protected straw opening": [
     "Tapa de doble bebida con apertura directa de sorbo y apertura de paja protegida contra el polvo",
-    "Doppel-Trinkdeckel mit Direkt-Rauch-Öffnung und staubgeschützter Strohöffnung",
+    "Doppel-Trinkdeckel mit direkte Trinköffnung und staubgeschützter Strohöffnung",
     "Couvercle double-boissons avec ouverture directe et ouverture de paille protégée contre la poussière"
   ],
   "Dual-drink lid with flip-up straw spout and direct-sip opening": [
@@ -891,8 +891,8 @@
   ],
   "Dust-protected straw port": [
     "Puerto de paja protegido contra el polvo",
-    "Staubgeschützter Strohhafen",
-    "Port de paille protégé contre la poussière"
+    "Staubgeschützte Trinkhalmöffnung",
+    "Ouverture pour paille protégée de la poussière"
   ],
   "Each tumbler has a matching lid and a metal straw.": [
     "Cada vaso tiene una tapa a juego y una pajita de metal.",
@@ -926,7 +926,7 @@
   ],
   "Ecopak confirms final specifications, artwork, stock colours, packaging, production lead time, and delivery requirements before manufacturing.": [
     "Ecopak confirma las especificaciones finales, obras de arte, colores de stock, embalaje, tiempo de producción y requisitos de entrega antes de la fabricación.",
-    "Ecopak bestätigt die endgültigen Spezifikationen, Artwork, Stockfarben, Verpackung, Produktionslaufzeit und Lieferanforderungen vor der Herstellung.",
+    "Ecopak bestätigt die endgültigen Spezifikationen, Artwork, Standardfarben, Verpackung, Produktionslaufzeit und Lieferanforderungen vor der Herstellung.",
     "Ecopak confirme les spécifications finales, les œuvres d'art, les couleurs du stock, l'emballage, le délai de production et les exigences de livraison avant la fabrication."
   ],
   "Ecopak confirms the final artwork, production details, packaging, lead time, and delivery requirements before manufacturing.": [
@@ -966,12 +966,12 @@
   ],
   "Five coordinated stock colours make it easy to build a branded merchandise range. Add text or artwork to the cup body or lid, then choose standard or custom packaging for retail and gift projects.": [
     "Cinco colores de stock coordinados facilitan la construcción de una gama de productos de marca. Añada texto o obras de arte al cuerpo o la tapa de la taza, y luego elija un embalaje estándar o personalizado para proyectos de regalo y venta al por menor.",
-    "Fünf aufeinander abgestimmte Stockfarben machen es einfach, eine Marke Merchandise-Reihe zu bauen. Fügen Sie Text oder Kunstwerk in den Becher Körper oder Deckel, dann wählen Sie Standard-oder benutzerdefinierte Verpackung für den Einzelhandel und Geschenk-Projekte.",
+    "Fünf aufeinander abgestimmte Standardfarben machen es einfach, eine Marke Merchandise-Reihe zu bauen. Fügen Sie Text oder Kunstwerk in den Becher Körper oder Deckel, dann wählen Sie Standard-oder benutzerdefinierte Verpackung für den Einzelhandel und Geschenk-Projekte.",
     "Cinq couleurs de stock coordonnées facilitent la construction d'une gamme de marchandises de marque. Ajoutez du texte ou des oeuvres d'art au corps ou au couvercle de la tasse, puis choisissez un emballage standard ou personnalisé pour les projets de vente au détail et de cadeaux."
   ],
   "Five stock colours": [
     "Cinco colores de stock",
-    "Fünf Stockfarben",
+    "Fünf Standardfarben",
     "Cinq couleurs de stock"
   ],
   "Flexible quantities": [
@@ -980,9 +980,9 @@
     "Quantités flexibles"
   ],
   "Flip straw and direct-sip lid": [
-    "Paja y tapa de sorbo directo",
-    "Flip-Stroh und Direkt-Sip Deckel",
-    "Flip paille et couvercle à givre direct"
+    "Tapa con pajita abatible y abertura para beber directamente",
+    "Deckel mit klappbarem Trinkhalm und direkter Trinköffnung",
+    "Couvercle avec paille rabattable et ouverture pour boire directement"
   ],
   "Flip-top direct-sip lid": [
     "Tapa de sorbo directo de la tapa",
@@ -990,9 +990,9 @@
     "Couvercle à pointe directe"
   ],
   "Flip-top drinking lid": [
-    "Tapa para beber de la tapa de la vuelta",
-    "Trinkdeckel aus Flip-Top-Tränken",
-    "Couvercle de boisson à glissière"
+    "Tapa abatible para beber",
+    "Trinkdeckel mit Klappverschluss",
+    "Couvercle à clapet pour boire"
   ],
   "Flip-top lid": [
     "Tapa de la tapa de la tapa",
@@ -1016,7 +1016,7 @@
   ],
   "Four stock colours": [
     "Cuatro colores de stock",
-    "Vier Stockfarben",
+    "Vier Standardfarben",
     "Quatre couleurs de stock"
   ],
   "Free artwork check": [
@@ -1170,9 +1170,9 @@
     "Gravure laser, sérigraphie, impression UV, transfert de chaleur et emballage personnalisé disponibles après examen"
   ],
   "Laser, screen, and full-colour logo options": [
-    "Opciones de logotipo láser, pantalla y a todo color",
-    "Laser-, Bildschirm- und Vollfarben-Logo-Optionen",
-    "Options de logo laser, écran et couleur complète"
+    "Opciones de grabado láser, serigrafía e impresión a todo color",
+    "Logooptionen: Lasergravur, Siebdruck und Vollfarbdruck",
+    "Options de logo : gravure laser, sérigraphie et impression en couleurs"
   ],
   "Lid": [
     "Lid",
@@ -1201,7 +1201,7 @@
   ],
   "Logo customisation starts from 50 pieces for selected stock colours.": [
     "La personalización del logotipo comienza a partir de 50 piezas para los colores seleccionados.",
-    "Logo-Anpassung beginnt bei 50 Stück für ausgewählte Stockfarben.",
+    "Logo-Anpassung beginnt bei 50 Stück für ausgewählte Standardfarben.",
     "La personnalisation du logo commence à partir de 50 pièces pour des couleurs de stock sélectionnées."
   ],
   "Logo method, colour availability, packaging and delivery details are confirmed when preparing your quotation.": [
@@ -1235,9 +1235,9 @@
     "Logo impression, gravure laser et emballage sur mesure disponibles après examen"
   ],
   "Logo printing, laser engraving and custom packaging can be quoted after artwork review. Colours, quantities and delivery requirements are confirmed before production.": [
-    "La impresión de logotipo, el grabado láser y el embalaje personalizado se pueden citar después de la revisión de la obra. Colores, cantidades y requisitos de entrega se confirman antes de la producción.",
-    "Logodruck, Lasergravur und benutzerdefinierte Verpackung können nach Artwork Review zitiert werden. Farben, Mengen und Lieferanforderungen werden vor der Produktion bestätigt.",
-    "L'impression logo, la gravure laser et l'emballage personnalisé peuvent être cités après la revue d'œuvres d'art. Les couleurs, les quantités et les exigences de livraison sont confirmées avant la production."
+    "La impresión de logotipo, el grabado láser y el embalaje personalizado se pueden presupuestar después de la revisión de la obra. Colores, cantidades y requisitos de entrega se confirman antes de la producción.",
+    "Logodruck, Lasergravur und benutzerdefinierte Verpackung können nach Prüfung der Druckdaten angeboten werden. Farben, Mengen und Lieferanforderungen werden vor der Produktion bestätigt.",
+    "L'impression logo, la gravure laser et l'emballage personnalisé peuvent faire l’objet d’un devis après vérification du visuel. Les couleurs, les quantités et les exigences de livraison sont confirmées avant la production."
   ],
   "Logo printing, laser engraving, artwork, colour coordination, and custom packaging available after review": [
     "Impresión de logotipo, grabado láser, arte, coordinación de color, y embalaje personalizado disponibles después de la revisión",
@@ -1256,8 +1256,8 @@
   ],
   "Logo, pattern, and text decoration available after artwork review": [
     "Logotipo, patrón y decoración de texto disponibles después de la revisión de la obra",
-    "Logo, Muster und Textdekoration nach Artwork Review verfügbar",
-    "Logo, motif et décoration de texte disponibles après la revue d'art"
+    "Logo, Muster und Textdekoration nach Prüfung der Druckdaten verfügbar",
+    "Logo, motif et décoration de texte disponibles après vérification du visuel"
   ],
   "MOQ": [
     "MOQ",
@@ -1345,9 +1345,9 @@
     "Poids du produit"
   ],
   "Push-seal slide lid": [
-    "Tapa deslizante de cierre de empuje",
-    "Schiebedeckel mit Druckdichtung",
-    "Couvercle à glissière à selle poussoir"
+    "Tapa deslizante con cierre a presión",
+    "Schiebedeckel mit Druckverschluss",
+    "Couvercle coulissant avec fermeture par pression"
   ],
   "Push-seal slide lid with a separate drinking opening; fully detachable for cleaning": [
     "Tapa deslizante de cierre con una abertura de bebida separada; totalmente desmontable para la limpieza",
@@ -1401,7 +1401,7 @@
   ],
   "Seven stock colours": [
     "Siete colores de stock",
-    "Sieben Stockfarben",
+    "Sieben Standardfarben",
     "Sept couleurs de stock"
   ],
   "Shape": [
@@ -1435,9 +1435,9 @@
     "Base en silicone souple"
   ],
   "Splash-resistant covered flip lid": [
-    "Tapa tapa cubierta resistente a salpicaduras",
-    "Spritzfester verdeckter Flip-Lider",
-    "Couvercle flip recouvert résistant aux éclats"
+    "Tapa abatible con cubierta antisalpicaduras",
+    "Klappdeckel mit spritzhemmender Abdeckung",
+    "Couvercle rabattable avec protection contre les éclaboussures"
   ],
   "Splash-resistant flip lid with covered drinking opening": [
     "Tapa antideslizante con apertura cubierta para beber",
@@ -1506,7 +1506,7 @@
   ],
   "Stock colours, custom spray colour, powder coating, or stainless steel finish": [
     "Colores de stock, color de pulverización personalizado, recubrimiento en polvo o acabado en acero inoxidable",
-    "Stockfarben, kundenspezifische Sprühfarbe, Pulverbeschichtung oder Edelstahl-Finish",
+    "Standardfarben, kundenspezifische Sprühfarbe, Pulverbeschichtung oder Edelstahl-Finish",
     "Couleurs de stock, couleur de pulvérisation personnalisée, revêtement en poudre ou finition en acier inoxydable"
   ],
   "Suitable for coffee, tea, commuting, vehicle cup holders, outdoor use, gifts, and branded merchandise": [
@@ -1575,9 +1575,9 @@
     "Le corps compact est confortable pour l'utilisation du bureau et le café quotidien, le thé, les boissons au lait, et d'autres boissons."
   ],
   "The covered flip lid is designed to reduce splashes during normal use. Keep the cup upright during transport, as final leak resistance depends on correct assembly and closure.": [
-    "La tapa tapada está diseñada para reducir las salpicaduras durante el uso normal. Mantenga la taza en posición vertical durante el transporte, ya que la resistencia final a las fugas depende del montaje y cierre correctos.",
-    "Der überdachte Flip-Lid ist so konzipiert, dass Spritzer während des normalen Gebrauchs reduziert werden. Halten Sie den Becher während des Transports aufrecht, da der endgültige Leckwiderstand von der richtigen Montage und dem Verschluss abhängt.",
-    "Le couvercle à viscosité recouvert est conçu pour réduire les éclaboussures pendant l'utilisation normale. Conserver la coupe debout pendant le transport, car la résistance finale à la fuite dépend du montage et de la fermeture corrects."
+    "La tapa abatible con cubierta está diseñada para reducir las salpicaduras durante el uso normal. Mantenga el vaso en posición vertical durante el transporte; la resistencia a las fugas depende del montaje y cierre correctos.",
+    "Der abgedeckte Klappdeckel reduziert Spritzer bei normalem Gebrauch. Transportieren Sie den Becher aufrecht; die Dichtigkeit hängt von der korrekten Montage und dem vollständigen Verschließen ab.",
+    "Le couvercle rabattable avec protection est conçu pour réduire les éclaboussures en usage normal. Gardez le gobelet vertical pendant le transport ; la résistance aux fuites dépend du montage et de la fermeture corrects."
   ],
   "The double-wall vacuum structure is specified for 12-24 hours of insulation under appropriate use conditions.": [
     "La estructura de vacío de doble pared se especifica para 12-24 horas de aislamiento en condiciones de uso adecuadas.",
@@ -1590,9 +1590,9 @@
     "Le premier gobelet isolé est en cours de préparation."
   ],
   "The push-seal slide lid is designed for a secure, leak-resistant closure when correctly assembled and closed.": [
-    "La tapa deslizante de cierre de empuje está diseñada para un cierre seguro y resistente a las fugas cuando está correctamente montada y cerrada.",
-    "Der Schiebedeckel ist für einen sicheren, lecksicheren Verschluss bei korrekter Montage und geschlossen ausgelegt.",
-    "Le couvercle à glissière de selle est conçu pour une fermeture sûre et étanche lorsqu'il est correctement assemblé et fermé."
+    "La tapa deslizante con cierre a presión está diseñada para ofrecer un cierre seguro y resistente a las fugas cuando está correctamente montada y cerrada.",
+    "Der Schiebedeckel mit Druckverschluss sorgt bei korrekter Montage und vollständigem Verschließen für einen sicheren, auslaufsicheren Verschluss.",
+    "Le couvercle coulissant avec fermeture par pression est conçu pour offrir une fermeture sûre et résistante aux fuites lorsqu’il est correctement monté et fermé."
   ],
   "The rounded 12oz body is comfortable to hold and works across cafes, events, office gifting, retail collections, and private label drinkware programmes. The clear slide lid supports convenient everyday sipping.": [
     "El cuerpo redondeado de 12 oz es cómodo de sostener y trabaja en cafés, eventos, regalos de oficina, colecciones minoristas y programas privados de drinkware de etiqueta.",
@@ -1606,7 +1606,7 @@
   ],
   "The shown stock colours are black, pink, navy, olive green, and white. Current stock is confirmed before ordering.": [
     "Los colores de stock mostrados son negro, rosa, marino, verde oliva y blanco. El stock actual se confirma antes de ordenar.",
-    "Die gezeigten Stockfarben sind schwarz, rosa, navy, olivgrün und weiß. Der aktuelle Bestand wird vor Bestellung bestätigt.",
+    "Die gezeigten Standardfarben sind schwarz, rosa, navy, olivgrün und weiß. Der aktuelle Bestand wird vor Bestellung bestätigt.",
     "Les couleurs indiquées sont noir, rose, marine, vert olive et blanc. Le stock actuel est confirmé avant la commande."
   ],
   "The smooth exterior offers a practical branding area for a simple engraved logo, single-colour printing, or full-colour artwork. Select the size, body colour, logo process, and packaging to create a consistent branded range.": [
@@ -1826,13 +1826,13 @@
   ],
   "Wide stock colour range": [
     "Amplia gama de colores de stock",
-    "Breiter Stock Farbbereich",
+    "Große Auswahl an Standardfarben",
     "Large gamme de couleurs de stock"
   ],
   "Will I receive an artwork proof?": [
-    "¿Recibiré una prueba de arte?",
-    "Erhalte ich einen Artwork-Proof?",
-    "Vais-je recevoir une preuve d'œuvre d'art?"
+    "¿Recibiré una prueba de impresión?",
+    "Erhalte ich einen Korrekturabzug zur Freigabe?",
+    "Recevrai-je un bon à tirer ?"
   ],
   "Worldwide delivery": [
     "Entrega a nivel mundial",
@@ -1875,14 +1875,14 @@
     "Oui. Le texte ou l'œuvre d'art sur mesure peut être appliqué au corps ou au couvercle de la tasse, sous réserve de l'examen de l'œuvre et de la production."
   ],
   "Yes. Laser engraving, screen printing, UV printing, heat transfer, and other decoration methods can be quoted after artwork review.": [
-    "Sí. Grabado láser, serigrafía, impresión UV, transferencia de calor, y otros métodos de decoración se pueden citar después de revisión de obras de arte.",
-    "Ja. Lasergravur, Siebdruck, UV-Druck, Wärmeübertragung und andere Dekorationsmethoden können nach Artwork Review zitiert werden.",
-    "Oui. La gravure au laser, l'impression sérigraphique, l'impression UV, le transfert de chaleur, et d'autres méthodes de décoration peuvent être cités après la revue d'œuvres d'art."
+    "Sí. Grabado láser, serigrafía, impresión UV, transferencia de calor, y otros métodos de decoración se pueden presupuestar después de revisión de obras de arte.",
+    "Ja. Lasergravur, Siebdruck, UV-Druck, Wärmeübertragung und andere Dekorationsmethoden können nach Prüfung der Druckdaten angeboten werden.",
+    "Oui. La gravure au laser, l'impression sérigraphique, l'impression UV, le transfert de chaleur, et d'autres méthodes de décoration peuvent faire l’objet d’un devis après vérification du visuel."
   ],
   "Yes. Logo decoration, colour matching, and custom packaging can be quoted after artwork review.": [
-    "Sí. La decoración del logotipo, la combinación de colores y el embalaje personalizado se pueden citar después de la revisión de la obra.",
-    "Ja. Logo-Dekoration, Farbabgleich und benutzerdefinierte Verpackung können nach Artwork Review zitiert werden.",
-    "Oui. La décoration du logo, l'appariement des couleurs et l'emballage personnalisé peuvent être cités après la revue d'art."
+    "Sí. La decoración del logotipo, la combinación de colores y el embalaje personalizado se pueden presupuestar después de la revisión de la obra.",
+    "Ja. Logo-Dekoration, Farbabgleich und benutzerdefinierte Verpackung können nach Prüfung der Druckdaten angeboten werden.",
+    "Oui. La décoration du logo, l'appariement des couleurs et l'emballage personnalisé peuvent faire l’objet d’un devis après vérification du visuel."
   ],
   "Yes. Logo position, size, colour, and production details are confirmed before manufacturing.": [
     "Sí. La posición del logotipo, el tamaño, el color y los detalles de producción se confirman antes de la fabricación.",
@@ -1895,9 +1895,9 @@
     "Oui. L'impression du logo, la gravure au laser et d'autres méthodes de décoration peuvent être examinées en fonction de l'œuvre et de la finition."
   ],
   "Yes. Logo printing, laser engraving, colour matching, and custom packaging can be quoted after artwork review.": [
-    "Sí. La impresión de logotipo, grabado láser, combinación de colores y embalaje personalizado se pueden citar después de revisión de obras de arte.",
-    "Ja. Logodruck, Lasergravur, Farbabgleich und benutzerdefinierte Verpackung können nach Artwork Review zitiert werden.",
-    "Oui. L'impression de logo, la gravure au laser, l'appariement des couleurs et l'emballage personnalisé peuvent être cités après la revue d'œuvres d'art."
+    "Sí. La impresión de logotipo, grabado láser, combinación de colores y embalaje personalizado se pueden presupuestar después de revisión de obras de arte.",
+    "Ja. Logodruck, Lasergravur, Farbabgleich und benutzerdefinierte Verpackung können nach Prüfung der Druckdaten angeboten werden.",
+    "Oui. L'impression de logo, la gravure au laser, l'appariement des couleurs et l'emballage personnalisé peuvent faire l’objet d’un devis après vérification du visuel."
   ],
   "Yes. Logos, patterns, names, and other text can be reviewed for custom decoration.": [
     "Sí. Logotipos, patrones, nombres y otros textos se pueden revisar para la decoración personalizada.",
@@ -1906,13 +1906,13 @@
   ],
   "Yes. Multiple stock colour combinations are available, with logo and custom artwork options subject to production review.": [
     "Sí. Múltiples combinaciones de colores de stock están disponibles, con logotipo y opciones de arte personalizadas sujetas a revisión de producción.",
-    "Ja. Mehrere Stock-Farbkombinationen sind verfügbar, mit Logo und benutzerdefinierten Artwork-Optionen, die der Produktionsprüfung unterliegen.",
+    "Ja. Mehrere Standard-Farbkombinationen sind verfügbar, mit Logo und benutzerdefinierten Artwork-Optionen, die der Produktionsprüfung unterliegen.",
     "Oui. Plusieurs combinaisons de couleurs de stock sont disponibles, avec des options de logo et d'œuvres d'art personnalisées faisant l'objet d'un examen de production."
   ],
   "Yes. Printing, laser engraving and custom packaging can be quoted after artwork review.": [
-    "Sí. Impresión, grabado láser y embalaje personalizado se pueden citar después de revisión de obras de arte.",
-    "Ja. Druck, Lasergravur und benutzerdefinierte Verpackung können nach Artwork Review zitiert werden.",
-    "Oui. L'impression, la gravure laser et l'emballage personnalisé peuvent être cités après la revue d'œuvres d'art."
+    "Sí. Impresión, grabado láser y embalaje personalizado se pueden presupuestar después de revisión de obras de arte.",
+    "Ja. Druck, Lasergravur und benutzerdefinierte Verpackung können nach Prüfung der Druckdaten angeboten werden.",
+    "Oui. L'impression, la gravure laser et l'emballage personnalisé peuvent faire l’objet d’un devis après vérification du visuel."
   ],
   "Yes. Send your artwork for advice on suitable decoration options.": [
     "Sí. Envíe su obra de arte para obtener consejos sobre las opciones de decoración adecuadas.",
@@ -1925,14 +1925,14 @@
     "Oui. Des couleurs standard et personnalisées sont disponibles avec gravure laser, sérigraphie, transfert de chaleur ou impression UV."
   ],
   "Yes. Standard export packaging and custom retail or gift packaging can be quoted after the order details are confirmed.": [
-    "Sí. Embalaje estándar de exportación y embalaje al por menor o regalo personalizado se puede citar después de que los detalles del pedido se confirman.",
+    "Sí. Embalaje estándar de exportación y embalaje al por menor o regalo personalizado se puede presupuestar después de que los detalles del pedido se confirman.",
     "Ja. Standard-Export-Verpackungen und benutzerdefinierte Einzelhandel oder Geschenkverpackungen können angegeben werden, nachdem die Bestelldetails bestätigt werden.",
-    "Oui. L'emballage standard d'exportation et l'emballage personnalisé de détail ou de cadeau peuvent être cités après confirmation des détails de la commande."
+    "Oui. L'emballage standard d'exportation et l'emballage personnalisé de détail ou de cadeau peuvent faire l’objet d’un devis après confirmation des détails de la commande."
   ],
   "Yes. Standard export packaging and custom retail or gift packaging can be quoted.": [
-    "Sí. Embalaje estándar de exportación y embalaje al por menor o regalo personalizado se puede citar.",
-    "Ja. Standard-Export-Verpackungen und benutzerdefinierte Einzelhandel oder Geschenkverpackungen können zitiert werden.",
-    "Oui. L'emballage standard d'exportation et l'emballage personnalisé de détail ou de cadeau peuvent être cités."
+    "Sí. Embalaje estándar de exportación y embalaje al por menor o regalo personalizado se puede presupuestar.",
+    "Ja. Standard-Export-Verpackungen und benutzerdefinierte Einzelhandel oder Geschenkverpackungen können angeboten werden.",
+    "Oui. L'emballage standard d'exportation et l'emballage personnalisé de détail ou de cadeau peuvent faire l’objet d’un devis."
   ],
   "Yes. Standard white boxes and custom printed retail or gift boxes are available.": [
     "Sí. Cajas blancas estándar y cajas de regalo o de venta al por menor impresas a medida están disponibles.",
@@ -1961,7 +1961,7 @@
   ],
   "Yes. The lid provides a direct-sip opening and a separate straw opening.": [
     "Sí. La tapa proporciona una abertura de sorbo directo y una abertura de paja separada.",
-    "Ja. Der Deckel bietet eine Direkt-Rauch-Öffnung und eine separate Strohöffnung.",
+    "Ja. Der Deckel bietet eine direkte Trinköffnung und eine separate Strohöffnung.",
     "Oui. Le couvercle fournit une ouverture de gorgée directe et une ouverture de paille séparée."
   ],
   "Yes. We confirm the logo placement and production details before manufacturing begins.": [
@@ -1993,5 +1993,15 @@
     "Incluye una tapa abatible.",
     "Die Tasse hat einen Klappdeckel.",
     "La tasse est fournie avec un couvercle rabattable."
+  ],
+  "FlaskWholesale confirms the final colour, decoration method, packaging, production schedule, and delivery requirements before manufacturing.": [
+    "FlaskWholesale confirma el color final, el método de personalización, el embalaje, el calendario de producción y los requisitos de entrega antes de fabricar.",
+    "FlaskWholesale bestätigt vor der Fertigung die endgültige Farbe, das Veredelungsverfahren, die Verpackung, den Produktionsplan und die Lieferanforderungen.",
+    "FlaskWholesale confirme la couleur définitive, la méthode de personnalisation, l’emballage, le calendrier de production et les exigences de livraison avant la fabrication."
+  ],
+  "Choose from multiple surface finishes and logo processes, then complete the project with standard or custom gift packaging. FlaskWholesale confirms final artwork, production specifications, and delivery details before manufacturing.": [
+    "Elija entre varios acabados y técnicas de personalización del logotipo, con embalaje estándar o cajas de regalo personalizadas. FlaskWholesale confirma el diseño final, las especificaciones de producción y los detalles de entrega antes de fabricar.",
+    "Wählen Sie aus verschiedenen Oberflächen und Verfahren zur Logoanbringung sowie Standard- oder individuellen Geschenkverpackungen. FlaskWholesale bestätigt vor der Fertigung die endgültigen Druckdaten, Produktionsvorgaben und Lieferdetails.",
+    "Choisissez parmi plusieurs finitions et techniques de marquage, avec un emballage standard ou un coffret cadeau personnalisé. FlaskWholesale confirme le visuel définitif, les spécifications de production et les modalités de livraison avant la fabrication."
   ]
 }

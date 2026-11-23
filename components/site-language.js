@@ -62,13 +62,13 @@ export function T({ children }) {
 export function LanguageSelector() {
     const { language, choose } = useContext(LanguageContext);
     const t = useSiteTranslation();
-    return <label className="inline-flex h-10 shrink-0 items-center gap-1 rounded-md px-1 text-sm text-slate-700">
-    <Globe size={16} aria-hidden="true" className="hidden sm:block"/>
+    return <label className="locale-switch">
+    <Globe size={16} aria-hidden="true" className="locale-icon"/>
     <select aria-label={t("Language")} value={language} onChange={(event) => {
             const next = event.target.value;
             if (isSiteLanguage(next))
                 choose(next);
-        }} className="max-w-[5.5rem] rounded bg-white py-1 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-600">
+        }} className="locale-select">
       {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
     </select>
   </label>;
