@@ -12,6 +12,20 @@ export function InquiryListProvider({ children, availableSlugs }) {
     const router = useRouter();
     const [items, setItems] = useState([]);
     const [open, setOpen] = useState(false);
+    const [productSelection, setProductSelection] = useState(null);
+    const updateProductSelection = useCallback((selection) => {
+        setProductSelection((current) => {
+            const next = {
+                productId: selection.productId,
+                productSlug: selection.productSlug,
+                productName: selection.productName,
+                selectedOption: selection.selectedOption,
+                quantity: String(selection.quantity),
+                color: selection.color || ""
+            };
+            return current && Object.keys(next).every((key) => current[key] === next[key]) ? current : next;
+        });
+    }, []);
     useEffect(() => {
         try {
             const saved = window.localStorage.getItem(inquiryStorageKey);
@@ -78,7 +92,7 @@ export function InquiryListProvider({ children, availableSlugs }) {
         setOpen(false);
         router.push("/coffee-mug/quote?source=inquiry-list");
     }
-    const value = useMemo(() => ({ items, addItem, updateQuantity, removeItem, clearItems, completeSubmittedItems, openList: () => setOpen(true) }), [addItem, clearItems, completeSubmittedItems, items, removeItem, updateQuantity]);
+    const value = useMemo(() => ({ items, addItem, updateQuantity, removeItem, clearItems, completeSubmittedItems, productSelection, updateProductSelection, openList: () => setOpen(true) }), [addItem, clearItems, completeSubmittedItems, items, removeItem, updateQuantity, productSelection, updateProductSelection]);
     return (<InquiryListContext.Provider value={value}>
       {children}
       {open ? (<InquiryDrawer items={items} onClose={() => setOpen(false)} onUpdateQuantity={updateQuantity} onRemove={removeItem} onRequestQuote={requestQuote}/>) : null}

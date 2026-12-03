@@ -88,5 +88,5 @@ export function remainingInquiryItems(currentItems, submittedItems) {
 }
 
 export function tumblerSelectionSummary(items) {
-  return items.map((item) => [productCode(item.productSlug), item.selectedOption, `${item.quantity} units`].filter(Boolean).join(" · "));
+  return items.map((item) => [productCode(item.productSlug), item.selectedOption, `${item.quantity} ${item.quantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · "));
 }

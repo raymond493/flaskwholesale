@@ -64,7 +64,7 @@ export default async function ProductPage({ params }) {
             <p className="mt-4 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-2">
-              <ProductQuoteConfigurator productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} moq={product.moq}/>
+              <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} moq={product.moq}/>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.sample ? <AddSampleButton product={product}/> : null}
               {typeof product.fromPriceAud === "number" ? <Link href="#quote" className="rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white">Request custom quote</Link> : null}
@@ -117,7 +117,7 @@ export default async function ProductPage({ params }) {
 
       <section id="quote" className="bg-white py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <RfqForm products={products} defaultProduct={product}/>
+          <RfqForm key={product.slug} products={products} defaultProduct={product}/>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 "use client";
 import { T, useSiteTranslation } from "@/coffee/components/tumbler-text";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCurrency } from "@/coffee/components/currency-provider";
 import { convertFromAud } from "@/coffee/lib/currency";
 import { Check, ClipboardPlus, Minus, Plus } from "lucide-react";
@@ -15,7 +15,7 @@ const deliveredPriceNote = "The prices **above** are for the **tumblers only**, 
 
 export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], moq }) {
     const t = useSiteTranslation();
-    const { addItem } = useInquiryList();
+    const { addItem, updateProductSelection } = useInquiryList();
     const { rates, currency, formatAudAmount, formatUsdAmount } = useCurrency();
     const availableColors = useMemo(() => colors || [], [colors]);
     const options = useMemo(() => (variants.length ? variants : [{ name: "Standard", size: "Standard", material: "", wallType: "", moq }]).map((variant, index) => ({
@@ -39,6 +39,11 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     const displayedMinimum = model ? selected?.minimumOrder : moq;
     const [quantity, setQuantity] = useState("1");
     const validQuantity = () => /^\d+$/.test(quantity) && Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1;
+    const selectedQuantity = validQuantity();
+    useEffect(() => {
+        if (!selected) return;
+        updateProductSelection({ productId, productSlug, productName, selectedOption: selected.originalName, quantity: selectedQuantity, color: selectedColor });
+    }, [productId, productSlug, productName, selected?.originalName, selectedQuantity, selectedColor, updateProductSelection]);
     const priceRange = getBasePriceRangeUsd(fromPriceLabel, variants);
     const hasPrice = typeof fromPriceAud === "number" || typeof selected?.priceUsd === "number" || Boolean(fromPriceLabel);
     const basePrice = priceRange
@@ -136,7 +141,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
           <a href="#product-options" className="min-w-0 flex-1">
             <span className="block text-sm text-slate-500">{hasPrice ? `Unit price · ${currency}` : "Wholesale quote"}</span>
             <span className="block truncate text-lg font-bold text-slate-950">{hasPrice ? displayPrice : "Price on request"}</span>
-            <span className="block truncate text-xs text-slate-500">{[selected?.label, selectedColor, `${quantity} units`].filter(Boolean).join(" · ")}</span>
+            <span className="block truncate text-xs text-slate-500">{[selected?.label, selectedColor, `${quantity} ${selectedQuantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · ")}</span>
           </a>
           <button type="button" onClick={addToInquiry} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-bold text-white"><T>{"Add to inquiry"}</T><ClipboardPlus size={18}/></button>
         </div>

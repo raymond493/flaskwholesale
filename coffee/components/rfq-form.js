@@ -1,6 +1,6 @@
 "use client";
 import { T } from "@/coffee/components/tumbler-text";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Send } from "lucide-react";
 import { validateRfq } from "@/coffee/lib/rfq";
 import { inquiryDraftStorageKey } from "@/coffee/lib/inquiry";
@@ -11,15 +11,16 @@ import { buildRfqMessage } from "@/coffee/lib/rfq-message";
 import { buildTumblerRfqSubmission, rfqProductOptions, rfqRowFromSelection, tumblerSelectionSummary } from "@/coffee/lib/rfq-selection";
 import { captureTumblerAttribution, currentTumblerAttribution } from "@/coffee/lib/inquiry-attribution";
 import { rfqAttemptAfterResponse, rfqAttemptForSubmission } from "@/coffee/lib/rfq-attempt";
+import { applyExplicitRfqSelection, editRfqSelection, initialRfqSelection, syncRfqConfiguration } from "@/coffee/lib/rfq-form-selection";
 
 const emptyForm = { name: "", email: "", phone: "", company: "", country: "", state: "", postcode: "", message: "" };
 const inputClass = "w-full min-w-0 rounded-md border border-black/15 bg-white px-3 py-3";
 const contactEmail = "raymond@flaskwholesale.com";
 
-export function RfqForm({ products, defaultProduct }) {
-  const cmProducts = products.filter((product) => /^CM-\d+$/i.test(productCode(product.slug || "") || ""));
-  const initialRow = defaultProduct ? rfqRowFromSelection({ productId: defaultProduct.id }, cmProducts) : undefined;
-  const [rows, setRows] = useState([initialRow || { product: "", option: "", quantity: "1", color: "" }]);
+export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false }) {
+  const cmProducts = useMemo(() => products.filter((product) => /^CM-\d+$/i.test(productCode(product.slug || "") || "")), [products]);
+  const [rowSelection, setRowSelection] = useState(() => initialRfqSelection(defaultProduct, cmProducts));
+  const rows = rowSelection.rows;
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState("idle");
   const [receipt, setReceipt] = useState(null);
@@ -30,29 +31,45 @@ export function RfqForm({ products, defaultProduct }) {
   const sending = useRef(false);
   const attempt = useRef(null);
   const trackedReferences = useRef(new Set());
-  const { completeSubmittedItems } = useInquiryList();
+  const { completeSubmittedItems, productSelection } = useInquiryList();
   const { currency } = useCurrency();
+  const selectionScope = restoreInquiryDraft ? "inquiry-list" : defaultProduct?.slug || "general";
 
   useEffect(() => {
     let active = true;
     fetch("/api/rfq").then((response) => response.json()).then((data) => { if (active) setEmailReady(data.configured === true); }).catch(() => {});
     try {
-      const saved = window.localStorage.getItem(inquiryDraftStorageKey);
-      const stored = saved ? JSON.parse(saved) : [];
-      const draftRows = Array.isArray(stored) ? stored.map((item) => rfqRowFromSelection(item, cmProducts)).filter(Boolean) : [];
-      if (draftRows.length) setRows(draftRows);
       captureTumblerAttribution(window.localStorage, window.location.href, document.referrer);
     } catch {}
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let draftItems = [];
+    if (restoreInquiryDraft) {
+      try { draftItems = JSON.parse(window.localStorage.getItem(inquiryDraftStorageKey) || "[]"); } catch {}
+    }
+    // Only a page/source change resets rows; ordinary catalog/context renders
+    // must not overwrite manual edits or pull an old list into a product page.
+    setRowSelection(initialRfqSelection(defaultProduct, cmProducts, { restoreDraft: restoreInquiryDraft, draftItems }));
+  }, [selectionScope]);
+
+  useEffect(() => {
+    setRowSelection((current) => syncRfqConfiguration(current, productSelection, defaultProduct?.slug, cmProducts, status === "sending" || status === "sent" || Boolean(attempt.current)));
+  }, [productSelection, defaultProduct?.slug, cmProducts, status]);
+
+  useEffect(() => {
     function applySelection(event) {
-      const selected = rfqRowFromSelection(event.detail || {}, cmProducts);
-      if (selected) setRows([selected]);
+      const blocked = sending.current || status === "sent" || Boolean(attempt.current);
+      setRowSelection((current) => applyExplicitRfqSelection(current, event.detail || {}, cmProducts, blocked));
     }
     document.addEventListener("flaskwholesale:quote-selection", applySelection);
-    return () => { active = false; document.removeEventListener("flaskwholesale:quote-selection", applySelection); };
-  }, []);
+    return () => document.removeEventListener("flaskwholesale:quote-selection", applySelection);
+  }, [cmProducts, status]);
 
   const selection = buildTumblerRfqSubmission(form, rows, cmProducts);
   const selectionSummary = selection.ok ? tumblerSelectionSummary(selection.submission.inquiryItems) : [];
+  function setRows(update) { setRowSelection((current) => editRfqSelection(current, update)); }
   function updateField(field, value) { setForm((current) => ({ ...current, [field]: value })); }
   function changeRow(index, patch) { setRows((current) => current.map((row, item) => item === index ? { ...row, ...patch } : row)); }
 
@@ -124,7 +141,7 @@ export function RfqForm({ products, defaultProduct }) {
       <h2 className="mt-2 text-3xl font-bold"><T>Request custom pricing</T></h2>
       <p className="mt-2 text-sm leading-6 text-ink/70"><T>Start with your name, email and country. Add product details when you are ready.</T></p>
     </div>
-    <fieldset disabled={locked}>
+    <fieldset disabled={locked || Boolean(attempt.current)}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" error={errors.name}><input name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} className={inputClass} /></Field>
         <Field label="Email" error={errors.email}><input name="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => updateField("email", event.target.value)} className={inputClass} /></Field>
