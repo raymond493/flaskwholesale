@@ -1,5 +1,5 @@
 "use client";
-import { useSiteTranslation } from "@/components/site-language";
+import { useSiteTranslation } from "@/coffee/components/tumbler-text";
 import { useMemo, useState } from "react";
 import { parseSpecItems } from "@/coffee/lib/specifications";
 const tabs = [

@@ -1,10 +1,11 @@
-import { T } from "@/components/site-language";
+import { T } from "@/coffee/components/tumbler-text";
 import { ResponsiveProductImage as Image } from "@/coffee/components/responsive-product-image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Box, Palette, Snowflake, ThermometerSun } from "lucide-react";
 import { CollectionProducts } from "@/coffee/components/collection-products";
 import { RfqForm } from "@/coffee/components/rfq-form";
-import { RecentWorkBar, RecentWorkPreview } from "@/components/RecentWork";
+import { RecentWorkBar } from "@/components/RecentWork";
+import { TumblerProjects } from "@/coffee/components/tumbler-projects";
 export function InsulatedTumblersView({ products, customization }) {
     const featured = products[0];
     return (<main className="bg-[#f6f7f5] text-slate-950">
@@ -44,10 +45,11 @@ export function InsulatedTumblersView({ products, customization }) {
           </div>
           <p className="hidden max-w-xl text-slate-600 sm:block"><T>{"Compare capacities and colours, choose your options, and build one inquiry for your full collection."}</T></p>
         </div>
+        <p className="mb-5 text-sm leading-6 text-slate-600"><T>Each size has its own minimum order. You can mix colours within that size.</T></p>
         {products.length ? (<CollectionProducts products={products}/>) : (<div className="rounded-md border border-slate-200 bg-white p-8 text-slate-600"><T>{"The first insulated tumbler is being prepared."}</T></div>)}
       </section>
 
-      <RecentWorkPreview />
+      <TumblerProjects />
 
       <section id="customization" className="scroll-mt-28 border-t border-slate-200 bg-white py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

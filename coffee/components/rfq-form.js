@@ -1,196 +1,194 @@
 "use client";
-import { T } from "@/components/site-language";
-import { useEffect, useState, useRef } from "react";
-import { Send } from "lucide-react";
+import { T } from "@/coffee/components/tumbler-text";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Send } from "lucide-react";
 import { validateRfq } from "@/coffee/lib/rfq";
-import { inquiryDraftStorageKey, inquiryQuantityTotal } from "@/coffee/lib/inquiry";
+import { inquiryDraftStorageKey } from "@/coffee/lib/inquiry";
 import { useInquiryList } from "@/coffee/components/inquiry-list";
 import { productCode } from "@/coffee/lib/catalog";
 import { useCurrency } from "@/coffee/components/currency-provider";
-import { buildRfqMessage, resolveRfqProduct } from "@/coffee/lib/rfq-message";
-const emptyForm = {
-    productName: "",
-    productSlug: "",
-    name: "",
-    email: "",
-    company: "",
-    country: "",
-    state: "",
-    postcode: "",
-    quantity: "",
-    message: ""
-};
+import { buildRfqMessage } from "@/coffee/lib/rfq-message";
+import { buildTumblerRfqSubmission, rfqProductOptions, rfqRowFromSelection, tumblerSelectionSummary } from "@/coffee/lib/rfq-selection";
+import { captureTumblerAttribution, currentTumblerAttribution } from "@/coffee/lib/inquiry-attribution";
+import { rfqAttemptAfterResponse, rfqAttemptForSubmission } from "@/coffee/lib/rfq-attempt";
+
+const emptyForm = { name: "", email: "", phone: "", company: "", country: "", state: "", postcode: "", message: "" };
+const inputClass = "w-full min-w-0 rounded-md border border-black/15 bg-white px-3 py-3";
+const contactEmail = "raymond@flaskwholesale.com";
+
 export function RfqForm({ products, defaultProduct }) {
-    const cmProducts = products.filter(p => /^CM-\d+$/i.test(productCode(p.slug || "") || ""));
-    const [rows,setRows]=useState([{product:defaultProduct?.id || "",option:"",quantity:"1"}]);
-    function optionsFor(p){if(!p)return [];return [...new Set((p.variants||[]).map(v=>v.name||v.size).filter(Boolean))];}
-    function changeRow(index,patch){setRows(current=>current.map((row,i)=>i===index?{...row,...patch}:row));}
-    const { clearItems } = useInquiryList();
-    const { currency, formatUsdAmount } = useCurrency();
-    const [form, setForm] = useState({
-        ...emptyForm,
-        productName: defaultProduct?.name || "",
-        productSlug: defaultProduct?.slug || ""
-    });
-    const [status, setStatus] = useState("idle");
-    const [receipt, setReceipt] = useState(null);
-    const [errors, setErrors] = useState({});
-    const [emailReady,setEmailReady]=useState(false);
-    const [sendError,setSendError]=useState("");
-    const sending=useRef(false);
-    const attempt=useRef(null);
-    useEffect(() => {
-        fetch("/api/rfq").then(r=>r.json()).then(data=>setEmailReady(data.configured===true)).catch(()=>{});
-        try {
-            const saved = window.localStorage.getItem(inquiryDraftStorageKey);
-            const stored = saved ? JSON.parse(saved) : [];
-            const inquiryItems = Array.isArray(stored) ? stored.map(item=>({...item,...resolveRfqProduct(item,products)})).filter(item=>item.found) : [];
-            if(saved) window.localStorage.setItem(inquiryDraftStorageKey,JSON.stringify(inquiryItems));
-            if (inquiryItems.length) setRows(inquiryItems.map(item=>({product:cmProducts.find(p=>p.slug===item.productSlug)?.id || "",option:item.selectedOption || "",quantity:String(item.quantity || 1)})));
+  const cmProducts = products.filter((product) => /^CM-\d+$/i.test(productCode(product.slug || "") || ""));
+  const initialRow = defaultProduct ? rfqRowFromSelection({ productId: defaultProduct.id }, cmProducts) : undefined;
+  const [rows, setRows] = useState([initialRow || { product: "", option: "", quantity: "1", color: "" }]);
+  const [form, setForm] = useState(emptyForm);
+  const [status, setStatus] = useState("idle");
+  const [receipt, setReceipt] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [emailReady, setEmailReady] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [readingArtwork, setReadingArtwork] = useState(false);
+  const sending = useRef(false);
+  const attempt = useRef(null);
+  const trackedReferences = useRef(new Set());
+  const { completeSubmittedItems } = useInquiryList();
+  const { currency } = useCurrency();
 
-        }
-        catch {
-            window.localStorage.removeItem(inquiryDraftStorageKey);
-        }
-        function applySelection(event) {
-            const selection = {...event.detail,...resolveRfqProduct(event.detail,products)};
-            const p=cmProducts.find(p=>p.slug===selection.productSlug || p.name===selection.productName);
-            if(p)setRows([{product:p.id,option:selection.selectedOption||"",quantity:String(selection.quantity||1)}]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/rfq").then((response) => response.json()).then((data) => { if (active) setEmailReady(data.configured === true); }).catch(() => {});
+    try {
+      const saved = window.localStorage.getItem(inquiryDraftStorageKey);
+      const stored = saved ? JSON.parse(saved) : [];
+      const draftRows = Array.isArray(stored) ? stored.map((item) => rfqRowFromSelection(item, cmProducts)).filter(Boolean) : [];
+      if (draftRows.length) setRows(draftRows);
+      captureTumblerAttribution(window.localStorage, window.location.href, document.referrer);
+    } catch {}
+    function applySelection(event) {
+      const selected = rfqRowFromSelection(event.detail || {}, cmProducts);
+      if (selected) setRows([selected]);
+    }
+    document.addEventListener("flaskwholesale:quote-selection", applySelection);
+    return () => { active = false; document.removeEventListener("flaskwholesale:quote-selection", applySelection); };
+  }, []);
 
-        }
-        document.addEventListener("flaskwholesale:quote-selection", applySelection);
-        return () => document.removeEventListener("flaskwholesale:quote-selection", applySelection);
-    }, []);
-    function updateField(field, value) {
-        setForm((current) => ({ ...current, [field]: value }));
-    }
-    async function submit(event) {
-        event.preventDefault();
-        if(sending.current||status==="sent")return;
-        const items=rows.filter(row=>row.product).map((row,i)=>{const p=cmProducts.find(p=>p.id===row.product);return {id:`rfq-${i}`,productId:p?.id,productSlug:p?.slug,productName:p?.name,selectedOption:row.option,quantity:row.quantity.trim()?Number(row.quantity):1};});
-        if(items.some(item=>!item.productSlug||!Number.isSafeInteger(item.quantity)||item.quantity<1)){setErrors({productName:"Enter a whole-number quantity above zero for selected products."});return;}
-        const submission={...form,inquiryItems:items,productName:items.length?items.map(i=>i.productName).join(", "):"General inquiry",productSlug:items.length===1?items[0].productSlug:"",quantity:items.length?String(items.reduce((n,i)=>n+i.quantity,0)):"",generalInquiry:!items.length};
-        const validation = validateRfq(submission);
-        setErrors(validation.errors);
-        if (!validation.ok) {
-            return;
-        }
-        if(!emailReady){continueWhatsApp();return;}
-        sending.current=true;setStatus("sending");setSendError("");
-        if(!attempt.current)attempt.current={...submission,displayCurrency:currency,pageUrl:window.location.href,submissionId:crypto.randomUUID()};
-        try{
-          const response=await fetch("/api/rfq",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(attempt.current)});
-          const data=await response.json();
-          if(!response.ok||!data.ok)throw Error(data.error||"Unable to confirm delivery.");
-          window.gtag?.("event", "generate_lead", {method:"inquiry_form"});
-          setReceipt({reference:data.reference,modelSummary:data.modelSummary,items:form.inquiryItems||[],product:form.productName,quantity:form.quantity});setStatus("sent");
-          window.localStorage.removeItem(inquiryDraftStorageKey);clearItems();
-        }catch(error){setStatus("error");setSendError(error.message||"Unable to confirm delivery. Your details are preserved.");}
-        finally{sending.current=false;}
-    }
-    function continueWhatsApp(){
-        const message=buildRfqMessage(attempt.current||form,products,{reference:"FW-"+(attempt.current?.submissionId||crypto.randomUUID()).toUpperCase()});
-        window.open("https://wa.me/8613267102135?text="+encodeURIComponent(message.text),"_blank","noopener,noreferrer");
-    }
-    async function attachArtwork(file) {
-        if (!file) {
-            setForm((current) => ({ ...current, artwork: undefined }));
-            setErrors(current=>({...current,artwork:undefined}));
-            return;
-        }
-        if (file.size > 2 * 1024 * 1024) {
-            setForm(current=>({...current,artwork:undefined}));
-            setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." }));
-            return;
-        }
-        try{const content=await fileToBase64(file);
-        setForm((current) => ({ ...current, artwork: { name: file.name.replace(/[^\w .()-]/g,"_"), type: file.type || "application/octet-stream", content } }));
-        setErrors((current) => ({ ...current, artwork: undefined }));
-        }catch{setErrors(current=>({...current,artwork:"Could not read artwork. Please select it again."}));}
-    }
-    return (<form onSubmit={submit} className="rounded-lg border border-black/10 bg-cream p-5 shadow-soft sm:p-8">
-      <div className="mb-6">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus"><T>{"Custom quote"}</T></p>
-        <h2 className="mt-2 text-3xl font-bold"><T>{"Request custom pricing"}</T></h2>
-        <p className="mt-2 text-ink/70"><T>{"Tell us your product specifications, quantity, delivery location, and logo needs. We will reply with a tailored international quote."}</T></p>
-      </div>
+  const selection = buildTumblerRfqSubmission(form, rows, cmProducts);
+  const selectionSummary = selection.ok ? tumblerSelectionSummary(selection.submission.inquiryItems) : [];
+  function updateField(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+  function changeRow(index, patch) { setRows((current) => current.map((row, item) => item === index ? { ...row, ...patch } : row)); }
 
+  function currentSubmission() {
+    const current = buildTumblerRfqSubmission(form, rows, cmProducts);
+    if (!current.ok) { setErrors({ productName: current.error }); return undefined; }
+    let attribution;
+    try { attribution = currentTumblerAttribution(window.localStorage, window.location.href); } catch {}
+    return { ...current.submission, displayCurrency: currency, pageUrl: window.location.origin + window.location.pathname, ...(attribution ? { tumblerAttribution: attribution } : {}) };
+  }
+
+  function continueWhatsApp(submission) {
+    const current = submission || attempt.current || currentSubmission();
+    if (!current) return;
+    const reference = "FW-" + (current.submissionId || crypto.randomUUID()).toUpperCase();
+    const message = buildRfqMessage(current, cmProducts, { reference });
+    window.open("https://wa.me/8613267102135?text=" + encodeURIComponent(message.text), "_blank", "noopener,noreferrer");
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (sending.current || status === "sent" || readingArtwork) return;
+    const submission = currentSubmission();
+    if (!submission) return;
+    const validation = validateRfq(submission);
+    setErrors(validation.errors);
+    if (!validation.ok) return;
+    if (!emailReady) { continueWhatsApp(submission); return; }
+    sending.current = true;
+    setStatus("sending");
+    setSendError("");
+    attempt.current = rfqAttemptForSubmission(attempt.current, submission, () => crypto.randomUUID());
+    try {
+      const response = await fetch("/api/rfq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(attempt.current) });
+      const data = await response.json();
+      attempt.current = rfqAttemptAfterResponse(attempt.current, response.status, data);
+      if (!response.ok || !data.ok || !data.reference) throw Error(data.error || "Unable to confirm delivery.");
+      if (!trackedReferences.current.has(data.reference)) {
+        trackedReferences.current.add(data.reference);
+        if (["www.flaskwholesale.com", "flaskwholesale.com"].includes(window.location.hostname)) {
+          window.gtag?.("event", "generate_lead", { method: "inquiry_form", inquiry_reference: data.reference, product_models: data.modelSummary || "Not specified", product_category: "tumblers", currency: attempt.current.displayCurrency });
+        }
+      }
+      setReceipt({ reference: data.reference, modelSummary: data.modelSummary, items: attempt.current.inquiryItems || [], product: attempt.current.productName, quantity: attempt.current.quantity });
+      setStatus("sent");
+      completeSubmittedItems(attempt.current.inquiryItems || []);
+    } catch (error) {
+      setStatus("error");
+      setSendError(error.message || "Unable to confirm delivery. Your details are preserved.");
+    } finally { sending.current = false; }
+  }
+
+  async function attachArtwork(file) {
+    if (!file) { setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: undefined })); return; }
+    if (file.size > 2 * 1024 * 1024) { setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." })); return; }
+    setReadingArtwork(true);
+    try {
+      const content = await fileToBase64(file);
+      setForm((current) => ({ ...current, artwork: { name: file.name.replace(/[^\w .()-]/g, "_"), type: file.type || "application/octet-stream", content } }));
+      setErrors((current) => ({ ...current, artwork: undefined }));
+    } catch { setErrors((current) => ({ ...current, artwork: "Could not read artwork. Please select it again." })); }
+    finally { setReadingArtwork(false); }
+  }
+
+  const locked = status === "sending" || status === "sent";
+  return <form id="rfq-form" onSubmit={submit} className="scroll-mt-28 rounded-lg border border-black/10 bg-cream p-5 shadow-soft sm:p-8">
+    <div className="mb-6">
+      <p className="text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus"><T>Custom quote</T></p>
+      <h2 className="mt-2 text-3xl font-bold"><T>Request custom pricing</T></h2>
+      <p className="mt-2 text-sm leading-6 text-ink/70"><T>Start with your name, email and country. Add product details when you are ready.</T></p>
+    </div>
+    <fieldset disabled={locked}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-3 sm:col-span-2">
-          <p className="font-semibold"><T>{"Products & sizes (optional)"}</T></p>
+        <Field label="Name" error={errors.name}><input name="name" autoComplete="name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} className={inputClass} /></Field>
+        <Field label="Email" error={errors.email}><input name="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => updateField("email", event.target.value)} className={inputClass} /></Field>
+        <Field label="Country" error={errors.country}><input name="country" autoComplete="country-name" required value={form.country} onChange={(event) => updateField("country", event.target.value)} className={inputClass} /></Field>
+        <Field label="Phone / WhatsApp (optional)"><input name="phone" type="tel" autoComplete="tel" maxLength={80} value={form.phone} onChange={(event) => updateField("phone", event.target.value)} className={inputClass} /></Field>
+      </div>
+      <p className="mt-3 text-sm leading-6 text-ink/70"><T>We can reply by email or WhatsApp. For WhatsApp, include your country code.</T>{" "}<T>You can also email us directly at</T>{" "}<a className="font-semibold text-eucalyptus underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</p>
+
+      {selectionSummary.length ? <div className="mt-5 rounded-lg border border-emerald-800/15 bg-white px-4 py-3"><p className="text-xs font-bold uppercase tracking-wider text-eucalyptus"><T>Your selected products</T></p><ul className="mt-2 space-y-1 text-sm text-ink/80">{selectionSummary.map((summary, index) => <li key={index}>{summary}</li>)}</ul></div> : null}
+      <details className="group mt-4 rounded-lg border border-black/15 bg-white">
+        <DisclosureSummary><T>Products & sizes (optional)</T></DisclosureSummary>
+        <div className="space-y-3 border-t border-black/10 p-4">
+          <p className="text-sm leading-6 text-slate-600"><T>Each size has its own minimum order. You can mix colours within that size.</T></p>
           {rows.map((row, index) => {
-            const product = cmProducts.find((p) => p.id === row.product);
-            const options = optionsFor(product);
-            return <div key={index} className="space-y-3 rounded-lg border border-black/10 bg-white p-3">
-              <Field label="Product"><select value={row.product} onChange={(e) => changeRow(index, { product: e.target.value, option: "" })} className="w-full min-w-0 rounded-md border border-black/15 px-3 py-3">
-                <option value=""><T>{"Choose a product"}</T></option>
-                {cmProducts.map((p) => <option key={p.id} value={p.id}>{productCode(p.slug || "")} · {p.name}</option>)}
-              </select></Field>
-              {product ? <p className="text-sm leading-relaxed text-slate-600">{productCode(product.slug || "")} · {product.name}</p> : null}
+            const product = cmProducts.find((item) => item.id === row.product);
+            const options = rfqProductOptions(product);
+            return <div key={index} className="space-y-3 rounded-lg border border-black/10 bg-cream p-3">
+              <Field label="Product"><select value={row.product} onChange={(event) => {
+                const next = rfqRowFromSelection({ productId: event.target.value }, cmProducts);
+                changeRow(index, next ? { ...next, quantity: row.quantity } : { product: "", option: "", color: "" });
+              }} className={inputClass}><option value=""><T>Choose a product</T></option>{cmProducts.map((item) => <option key={item.id} value={item.id}>{productCode(item.slug)} · {item.name}</option>)}</select></Field>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Size / lid option"><select value={row.option || (options.length === 1 ? options[0] : "")} onChange={(e) => changeRow(index, { option: e.target.value })} className="w-full rounded-md border border-black/15 px-3 py-3">
-                  <option value=""><T>{"Choose an option"}</T></option>{options.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select></Field>
-                <Field label="Quantity"><input type="number" min="1" step="1" value={row.quantity} onChange={(e) => changeRow(index, { quantity: e.target.value })} className="w-full rounded-md border border-black/15 px-3 py-3" /></Field>
+                <Field label="Size / lid option"><select value={row.option} onChange={(event) => changeRow(index, { option: event.target.value })} className={inputClass}><option value=""><T>Choose an option</T></option>{row.option && !options.includes(row.option) ? <option value={row.option}>{row.option}</option> : null}{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></Field>
+                <Field label="Quantity"><input type="number" min="1" step="1" value={row.quantity} onChange={(event) => changeRow(index, { quantity: event.target.value })} className={inputClass} /></Field>
               </div>
-              {rows.length > 1 ? <button type="button" onClick={() => setRows((current) => current.filter((_, i) => i !== index))} className="text-sm text-red-700"><T>{"Remove"}</T></button> : null}
+              {row.color ? <p className="text-sm text-slate-600"><T>Colour:</T>{" "}{row.color}</p> : null}
+              {rows.length > 1 ? <button type="button" onClick={() => setRows((current) => current.filter((_, item) => item !== index))} className="text-sm font-semibold text-red-700"><T>Remove</T></button> : null}
             </div>;
           })}
-          {errors.productName ? <p role="alert" className="text-sm text-red-700">{errors.productName}</p> : null}
-          <button type="button" onClick={() => setRows((current) => [...current, { product: "", option: "", quantity: "1" }])} className="rounded-full border border-eucalyptus px-4 py-2 font-semibold text-eucalyptus"><T>{"+ Add another product / size"}</T></button>
+          <button type="button" onClick={() => setRows((current) => [...current, { product: "", option: "", color: "", quantity: "1" }])} className="rounded-full border border-eucalyptus px-4 py-2 text-sm font-semibold text-eucalyptus"><T>+ Add another product / size</T></button>
         </div>
-        <Field label="Name" error={errors.name}>
-          <input value={form.name} onChange={(event) => updateField("name", event.target.value)} className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-        <Field label="Email" error={errors.email}>
-          <input type="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-        <Field label="Company">
-          <input value={form.company} onChange={(event) => updateField("company", event.target.value)} className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-        <Field label="Country" error={errors.country}>
-          <input value={form.country} onChange={(event) => updateField("country", event.target.value)} placeholder="Country" className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-        <Field label="State / Province / Region">
-          <input value={form.state} onChange={(event) => updateField("state", event.target.value)} placeholder="State, province, or region" className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-        <Field label="Postal / ZIP code">
-          <input value={form.postcode} onChange={(event) => updateField("postcode", event.target.value)} className="w-full rounded-md border border-black/15 px-3 py-2"/>
-        </Field>
-      </div>
+      </details>
+      {errors.productName ? <p role="alert" className="mt-2 text-sm text-red-700">{errors.productName}</p> : null}
 
-      <Field label="Message" className="mt-4">
-        <textarea value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={4} placeholder="Cup size, lid preference, artwork status, delivery suburb, and target date." className="w-full rounded-md border border-black/15 px-3 py-2"/>
-      </Field>
+      <Field label="Message" className="mt-4"><textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={3} placeholder="Logo, colours, delivery requirements or a question about this cup." className={inputClass} /></Field>
+      <details className="group mt-4 rounded-lg border border-black/15 bg-white"><DisclosureSummary><T>Company & delivery details (optional)</T></DisclosureSummary><div className="grid gap-4 border-t border-black/10 p-4 sm:grid-cols-2">
+        <Field label="Company"><input name="company" autoComplete="organization" value={form.company} onChange={(event) => updateField("company", event.target.value)} className={inputClass} /></Field>
+        <Field label="State / Province / Region"><input name="state" autoComplete="address-level1" value={form.state} onChange={(event) => updateField("state", event.target.value)} className={inputClass} /></Field>
+        <Field label="Postal / ZIP code"><input name="postcode" autoComplete="postal-code" value={form.postcode} onChange={(event) => updateField("postcode", event.target.value)} className={inputClass} /></Field>
+      </div></details>
+      <details className="group mt-4 rounded-lg border border-black/15 bg-white"><DisclosureSummary><T>Logo / artwork (optional)</T></DisclosureSummary><div className="border-t border-black/10 p-4">
+        <Field label="Logo / artwork (optional)"><input type="file" accept=".ai,.eps,.pdf,.svg,.png,.jpg,.jpeg" onChange={(event) => void attachArtwork(event.target.files?.[0])} className="w-full min-w-0 rounded-md border border-dashed border-black/20 px-3 py-3 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-800" /></Field>
+        <p className="mt-2 text-xs leading-5 text-slate-500"><T>{readingArtwork ? "Reading artwork..." : emailReady ? "Artwork is included with your email inquiry. Up to 2 MB." : "Attach your artwork in WhatsApp. Up to 2 MB."}</T></p>
+        {form.artwork ? <p className="mt-2 break-words text-sm text-eucalyptus">{form.artwork.name}</p> : null}
+      </div></details>
+      {errors.artwork ? <p role="alert" className="mt-2 text-sm text-red-700">{errors.artwork}</p> : null}
+      <div className="hidden" aria-hidden="true"><label><T>Leave empty</T><input tabIndex={-1} autoComplete="off" value={form.website || ""} onChange={(event) => updateField("website", event.target.value)} /></label></div>
+    </fieldset>
 
-      <Field label="Logo / artwork (optional)" error={errors.artwork} className="mt-4">
-        <input type="file" accept=".ai,.eps,.pdf,.svg,.png,.jpg,.jpeg" onChange={(event) => void attachArtwork(event.target.files?.[0])} className="w-full rounded-md border border-dashed border-black/20 bg-white px-3 py-3 file:mr-4 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-800"/>
-        <span className="mt-1 block text-xs text-slate-500">{emailReady?"Artwork is included with your email inquiry. Up to 2 MB.":"Attach your artwork in WhatsApp. Up to 2 MB."}</span>
-      </Field>
-
-      <div className="hidden" aria-hidden="true"><label><T>{"Leave empty"}</T><input tabIndex={-1} autoComplete="off" value={form.website||""} onChange={event=>updateField("website",event.target.value)}/></label></div>
-      <button type="submit" disabled={status === "sending"||status==="sent"||Boolean(errors.artwork)} className="mt-5 inline-flex items-center gap-2 rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white disabled:opacity-60">
-        <Send size={18}/>
-        {status === "sending" ? "Sending..." : status==="sent"?"Inquiry sent":status==="error"?"Retry original inquiry":emailReady?"Send email inquiry":"Continue on WhatsApp"}
-      </button>
-
-      {emailReady?<button type="button" onClick={continueWhatsApp} className="ml-4 mt-5 text-sm underline"><T>{"Prefer WhatsApp?"}</T></button>:null}
-      {status === "sent" && receipt ? <div role="status" className="mt-5 rounded-xl bg-white p-5"><p className="font-semibold text-eucalyptus"><T>{"Your email inquiry has been submitted. We will reply to your email."}</T></p><p className="mt-2 text-sm"><T>{"Reference:"}</T>{receipt.reference}<br/><T>{"Model / SKU:"}</T>{receipt.modelSummary}</p></div> : null}
-      {status === "error" ? <p role="alert" className="mt-4 font-semibold text-red-700">{sendError}<T>{"Your form has not been cleared."}</T></p> : null}
-    </form>);
+    <button type="submit" disabled={locked || readingArtwork || Boolean(errors.artwork)} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white disabled:opacity-60"><Send size={18} /><T>{status === "sending" ? "Sending..." : status === "sent" ? "Inquiry sent" : status === "error" && attempt.current ? "Retry original inquiry" : emailReady ? "Send email inquiry" : "Continue on WhatsApp"}</T></button>
+    {emailReady && status !== "sent" ? <button type="button" disabled={status === "sending" || readingArtwork} onClick={() => continueWhatsApp()} className="ml-4 mt-5 min-h-11 text-sm font-semibold text-eucalyptus underline"><T>Prefer WhatsApp?</T></button> : null}
+    {status === "sent" && receipt ? <div role="status" className="mt-5 rounded-xl bg-white p-5"><p className="font-semibold text-eucalyptus"><T>Your email inquiry has been submitted. We will reply to your email.</T></p><p className="mt-2 text-sm"><T>Reference:</T>{" "}{receipt.reference}<br /><T>Model / SKU:</T>{" "}{receipt.modelSummary}</p>{receipt.items.length ? <ul className="mt-3 space-y-2 text-sm">{receipt.items.map((item) => <li key={item.id}>{[productCode(item.productSlug), item.productName, item.selectedOption, `${item.quantity} units`].filter(Boolean).join(" · ")}</li>)}</ul> : null}</div> : null}
+    {status === "error" ? <p role="alert" className="mt-4 text-sm leading-6 text-red-700">{sendError}{" "}<T>Your form has not been cleared.</T></p> : null}
+  </form>;
 }
+
+function DisclosureSummary({ children }) {
+  return <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 font-semibold text-eucalyptus marker:hidden">{children}<ChevronDown aria-hidden="true" size={18} className="shrink-0 transition-transform group-open:rotate-180" /></summary>;
+}
+
 function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
+  return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1] || ""); reader.onerror = reject; reader.readAsDataURL(file); });
 }
+
 function Field({ label, error, className = "", children }) {
-    return (<label className={`block ${className}`}>
-      <span className="mb-1 block text-sm font-semibold"><T>{label}</T></span>
-      {children}
-      {error ? <span className="mt-1 block text-sm font-semibold text-red-700">{error}</span> : null}
-    </label>);
+  return <label className={`block ${className}`}><span className="mb-1 block text-sm font-semibold"><T>{label}</T></span>{children}{error ? <span role="alert" className="mt-1 block text-sm font-semibold text-red-700">{error}</span> : null}</label>;
 }

@@ -1,6 +1,13 @@
 @tailwind components;
 @tailwind utilities;
 .coffee-site {font-family:Arial, Helvetica, sans-serif; color:#17211b; line-height:1.5;}
+.coffee-site {font-family:inherit;}
+.coffee-site .font-serif {font-family:inherit;font-weight:800;letter-spacing:-.035em;}
+.coffee-site :is(button,a):is(.bg-eucalyptus,.bg-emerald-800) {background-color:var(--brand);}
+.coffee-site :is(button,a):is(.bg-eucalyptus,.bg-emerald-800):hover {background-color:var(--brand-dark);}
+.coffee-site :is(button,a).border-emerald-800 {border-color:var(--brand);}
+.coffee-site button[aria-pressed="true"] {border-color:var(--brand);background-color:#fff5ef;}
+.coffee-site .text-eucalyptus {color:var(--brand-dark);}
 .coffee-site :where(h1,h2,h3,h4,p,figure,fieldset,blockquote,ul,ol) {margin:0; padding:0;}
 .coffee-site :where(*,::before,::after) {box-sizing:border-box; border-width:0; border-style:solid; border-color:#e5e7eb;}
 .coffee-site :where(button,input,select,textarea) {font:inherit; color:inherit;}
@@ -17,3 +24,33 @@
   .coffee-site :where([role="dialog"]){max-height:100dvh;}
   body:has(.coffee-site [role="dialog"]) .whatsapp{visibility:hidden;}
 }
+.coffee-site .coffee-projects {background:var(--cream);border-block:1px solid var(--line);}
+.coffee-projects .section-head {align-items:end;gap:24px;}
+.coffee-projects .section-head h2 {font-size:clamp(26px,3vw,36px);line-height:1.2;font-weight:800;letter-spacing:-.035em;margin:10px 0;}
+.coffee-projects .section-head p {color:var(--muted);}
+.coffee-projects .text-link {display:inline-flex;align-items:center;gap:7px;flex-shrink:0;}
+.coffee-projects-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+.coffee-projects-grid-four {grid-template-columns:repeat(2,minmax(0,1fr));}
+.coffee-projects-grid-two {grid-template-columns:repeat(2,minmax(0,1fr));}
+.coffee-projects-grid-single {grid-template-columns:minmax(0,1fr);}
+.coffee-projects-grid-single .coffee-project-card {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;}
+.coffee-projects-grid-single .coffee-project-photo {aspect-ratio:1;max-height:420px;}
+.coffee-projects-grid-single .coffee-project-copy {padding:clamp(24px,4vw,48px);}
+.coffee-project-card {min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:white;}
+.coffee-project-photo {display:block;aspect-ratio:4/5;background:#f0efea;overflow:hidden;}
+.coffee-project-photo img {width:100%;height:100%;object-fit:contain;transition:transform .25s;}
+.coffee-project-photo:hover img {transform:scale(1.025);}
+.coffee-project-copy {padding:22px;}
+.coffee-project-copy .eyebrow {font-size:10px;line-height:1.5;}
+.coffee-project-copy h3 {font-size:23px;line-height:1.2;letter-spacing:-.025em;margin:10px 0 14px;}
+.coffee-project-spec {font-size:14px;line-height:1.65;color:#42534d;}
+.coffee-project-spec strong {color:var(--ink);font-weight:750;}
+.coffee-project-actions {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px;}
+.coffee-project-product {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 14px;border:1px solid #e1b5a4;border-radius:10px;background:#fff6f0;color:#84351e;font-size:14px;font-weight:750;}
+.coffee-project-product:hover {border-color:var(--brand);background:#ffede3;}
+.coffee-project-story {font-size:13px;color:var(--muted);text-decoration:underline!important;text-underline-offset:3px;}
+.coffee-project-credit {margin-top:14px!important;font-size:11px;color:var(--muted);}
+.coffee-project-credit a {text-decoration:underline!important;text-underline-offset:2px;}
+.coffee-project-card a:focus-visible {outline:2px solid var(--brand);outline-offset:3px;}
+@media(max-width:900px){.coffee-projects-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.coffee-projects-grid{grid-template-columns:minmax(0,1fr);gap:20px;}.coffee-projects-grid-single .coffee-project-card{display:block;}.coffee-projects-grid-single .coffee-project-photo{max-height:none;}.coffee-project-photo{aspect-ratio:1;}.coffee-project-copy,.coffee-projects-grid-single .coffee-project-copy{padding:20px;}.coffee-projects .section-head{align-items:start;}}

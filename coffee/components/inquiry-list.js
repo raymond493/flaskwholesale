@@ -6,6 +6,7 @@ import { ArrowRight, ClipboardList, Minus, Plus, X } from "lucide-react";
 import { useCurrency } from "@/coffee/components/currency-provider";
 import { inquiryDraftStorageKey, inquiryEstimatedTotal, inquiryStorageKey } from "@/coffee/lib/inquiry";
 import { productCode } from "@/coffee/lib/catalog";
+import { remainingInquiryItems } from "@/coffee/lib/rfq-selection";
 const InquiryListContext = createContext(null);
 export function InquiryListProvider({ children, availableSlugs }) {
     const router = useRouter();
@@ -50,12 +51,34 @@ export function InquiryListProvider({ children, availableSlugs }) {
     }, [items, persist]);
     const removeItem = useCallback((id) => persist(items.filter((item) => item.id !== id)), [items, persist]);
     const clearItems = useCallback(() => persist([]), [persist]);
+    const completeSubmittedItems = useCallback((submittedItems) => {
+        if (!submittedItems.some((item) => item.sourceItem)) return;
+        // Process the stored draft once, outside React's repeatable state updater.
+        try {
+            const savedDraft = window.localStorage.getItem(inquiryDraftStorageKey);
+            if (savedDraft) {
+                const draft = JSON.parse(savedDraft);
+                if (Array.isArray(draft)) {
+                    const remainingDraft = remainingInquiryItems(draft, submittedItems);
+                    if (remainingDraft.length) window.localStorage.setItem(inquiryDraftStorageKey, JSON.stringify(remainingDraft));
+                    else window.localStorage.removeItem(inquiryDraftStorageKey);
+                }
+            }
+        } catch {}
+        setItems((current) => {
+            const next = remainingInquiryItems(current, submittedItems);
+            try {
+                window.localStorage.setItem(inquiryStorageKey, JSON.stringify(next));
+            } catch {}
+            return next;
+        });
+    }, []);
     function requestQuote() {
         window.localStorage.setItem(inquiryDraftStorageKey, JSON.stringify(items));
         setOpen(false);
         router.push("/coffee-mug/quote?source=inquiry-list");
     }
-    const value = useMemo(() => ({ items, addItem, updateQuantity, removeItem, clearItems, openList: () => setOpen(true) }), [addItem, clearItems, items, removeItem, updateQuantity]);
+    const value = useMemo(() => ({ items, addItem, updateQuantity, removeItem, clearItems, completeSubmittedItems, openList: () => setOpen(true) }), [addItem, clearItems, completeSubmittedItems, items, removeItem, updateQuantity]);
     return (<InquiryListContext.Provider value={value}>
       {children}
       {open ? (<InquiryDrawer items={items} onClose={() => setOpen(false)} onUpdateQuantity={updateQuantity} onRemove={removeItem} onRequestQuote={requestQuote}/>) : null}

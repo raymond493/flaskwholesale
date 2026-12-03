@@ -1,6 +1,6 @@
-import { T } from "@/components/site-language";
+import { T } from "@/coffee/components/tumbler-text";
 import { LocalizedProductText } from "@/components/localized-product-text";
-import { RecentWorkPreview } from "@/components/RecentWork";
+import { TumblerProjects } from "@/coffee/components/tumbler-projects";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, LockKeyhole, Paintbrush, Truck } from "lucide-react";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
     const product = await getProductBySlug(slug);
     return {
         title: product ? `${productCode(slug) ? `${productCode(slug)} · ` : ""}${product.name}` : "Custom Product",
-        description: product?.description,
+        description: product?.shortDescription || product?.description,
         alternates: {canonical: `/coffee-mug/${slug}`}
     };
 }
@@ -57,14 +57,14 @@ export default async function ProductPage({ params }) {
             <h1 className="font-serif text-2xl leading-tight sm:text-4xl md:mt-3">
               {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
             </h1>
-            <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><LocalizedProductText code={code} field="summary">{product.shortDescription || product.description}</LocalizedProductText></p>
+            <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">
             <ProductGallery images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name}/>
+            <p className="mt-4 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-2">
               <ProductQuoteConfigurator productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} moq={product.moq}/>
-            <p className="mt-6 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><LocalizedProductText code={code} field="summary">{product.shortDescription || product.description}</LocalizedProductText></p>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.sample ? <AddSampleButton product={product}/> : null}
               {typeof product.fromPriceAud === "number" ? <Link href="#quote" className="rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white">Request custom quote</Link> : null}
@@ -127,7 +127,7 @@ export default async function ProductPage({ params }) {
             {relatedProducts.map((entry) => <ProductCard key={entry.id} product={entry}/>)}
           </div>
         </section>) : null}
-      <RecentWorkPreview />
+      <TumblerProjects model={code} />
     </main>);
 }
 function Trust({ icon: Icon, label }) {

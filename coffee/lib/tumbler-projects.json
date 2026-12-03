@@ -1,0 +1,62 @@
+[
+  {
+    "id": "simple-foodie",
+    "model": "CM-02",
+    "decoration": "UV printing",
+    "flask_product_path": "/coffee-mug/12oz-stainless-steel-insulated-coffee-mug"
+  },
+  {
+    "id": "beach-haven",
+    "model": "CM-04",
+    "size": "12 oz",
+    "decoration": "Laser engraving",
+    "flask_product_path": "/coffee-mug/280ml-380ml-double-wall-insulated-coffee-tumbler"
+  },
+  {
+    "id": "jazzys",
+    "model": "CM-04",
+    "size": "12 oz",
+    "decoration": "Double-sided UV printing",
+    "flask_product_path": "/coffee-mug/280ml-380ml-double-wall-insulated-coffee-tumbler"
+  },
+  {
+    "id": "two-cats",
+    "model": "CM-01",
+    "size": "12 oz",
+    "decoration": "UV printing",
+    "flask_product_path": "/coffee-mug/12oz-stainless-steel-insulated-milk-mug-with-inner-scale"
+  },
+  {
+    "id": "green-witch",
+    "model": "CM-07",
+    "decoration": "UV printing",
+    "flask_product_path": "/coffee-mug/20oz-powder-coated-stainless-steel-car-tumbler"
+  },
+  {
+    "id": "black-wolf",
+    "model": "CM-01",
+    "size": "12 oz",
+    "decoration": "Full-wrap UV printing",
+    "flask_product_path": "/coffee-mug/12oz-stainless-steel-insulated-milk-mug-with-inner-scale"
+  },
+  {
+    "id": "neighbour",
+    "model": "CM-03",
+    "decoration": "Laser engraving",
+    "flask_product_path": "/coffee-mug/12oz-stainless-steel-insulated-coffee-mug-with-handle"
+  },
+  {
+    "id": "17a-cafe",
+    "model": "CM-04",
+    "size": "16 oz",
+    "decoration": "UV printing",
+    "flask_product_path": "/coffee-mug/280ml-380ml-double-wall-insulated-coffee-tumbler"
+  },
+  {
+    "id": "cafe-nate",
+    "model": "CM-04",
+    "size": "8 oz & 12 oz",
+    "decoration": "UV printing",
+    "flask_product_path": "/coffee-mug/280ml-380ml-double-wall-insulated-coffee-tumbler"
+  }
+]
