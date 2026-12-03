@@ -1,6 +1,7 @@
 export const tumblerAttributionStorageKey = "flaskwholesale-tumbler-attribution-v1";
 const retentionMs = 90 * 24 * 60 * 60 * 1000;
 const campaignFields = ["source", "medium", "campaign", "content", "term"];
+const knownSource = (touch) => Boolean(touch?.referrerOrigin || campaignFields.some((key) => touch?.[key]));
 const record = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : undefined;
 const tumblerPath = (path) => path === "/coffee-mug" || path.startsWith("/coffee-mug/");
 
@@ -48,9 +49,11 @@ export function normalizeTumblerAttribution(value, origin, now = Date.now()) {
   if (!raw) return undefined;
   const first = normalizeTouch(raw.firstTumblerTouch, origin, now);
   const latest = normalizeTouch(raw.lastTumblerTouch, origin, now);
+  const known = normalizeTouch(raw.lastKnownTumblerTouch, origin, now);
+  const lastKnown = knownSource(known) ? known : knownSource(latest) ? latest : knownSource(first) ? first : undefined;
   const submittedFrom = safePage(raw.submittedFrom, origin);
-  if ((!first && !latest) || !submittedFrom) return undefined;
-  return { firstTumblerTouch: first || latest, ...(latest ? { lastTumblerTouch: latest } : {}), submittedFrom };
+  if ((!first && !latest && !lastKnown) || !submittedFrom) return undefined;
+  return { firstTumblerTouch: first || latest || lastKnown, ...(latest ? { lastTumblerTouch: latest } : {}), ...(lastKnown ? { lastKnownTumblerTouch: lastKnown } : {}), submittedFrom };
 }
 
 export function captureTumblerAttribution(storage, href, referrer = "", now = Date.now()) {
@@ -68,8 +71,36 @@ export function captureTumblerAttribution(storage, href, referrer = "", now = Da
     let stored;
     try { stored = JSON.parse(storage.getItem(tumblerAttributionStorageKey) || "null"); } catch {}
     const saved = normalizeTumblerAttribution(stored, url.origin, now);
-    const result = { firstTumblerTouch: saved?.firstTumblerTouch || touch, lastTumblerTouch: touch, submittedFrom: landingPage };
+    const lastKnown = knownSource(touch) ? touch : saved?.lastKnownTumblerTouch;
+    const result = { firstTumblerTouch: saved?.firstTumblerTouch || touch, lastTumblerTouch: touch, ...(lastKnown ? { lastKnownTumblerTouch: lastKnown } : {}), submittedFrom: landingPage };
     storage.setItem(tumblerAttributionStorageKey, JSON.stringify(result));
+    return result;
+  } catch { return undefined; }
+}
+
+let capturedDocument = false;
+let lastCaptureFingerprint = "";
+
+export function captureCurrentTumblerAttribution() {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const url = new URL(window.location.href);
+    const fingerprint = JSON.stringify([url.origin + url.pathname, ...campaignFields.map((key) => safeCampaign(url.searchParams.get(`utm_${key}`)) || "")]);
+    if (fingerprint === lastCaptureFingerprint) {
+      const current = currentTumblerAttribution(window.localStorage, url.href);
+      if (current) return current;
+    }
+    // SPA navigation retains document.referrer. Only use it when the actual
+    // document entry was a tumbler page, never a preceding homepage visit.
+    const entryName = window.performance?.getEntriesByType?.("navigation")?.[0]?.name;
+    const entry = entryName ? new URL(entryName, url.origin) : undefined;
+    const directTumblerEntry = entry?.origin === url.origin && tumblerPath(entry.pathname);
+    const referrer = !capturedDocument && directTumblerEntry ? document.referrer : "";
+    const result = captureTumblerAttribution(window.localStorage, url.href, referrer);
+    if (result) {
+      capturedDocument = true;
+      lastCaptureFingerprint = fingerprint;
+    }
     return result;
   } catch { return undefined; }
 }
@@ -85,5 +116,5 @@ export function currentTumblerAttribution(storage, href, now = Date.now()) {
 export function formatTumblerAttribution(value) {
   if (!value) return "";
   const touch = (label, data) => data ? [label, `Page: ${data.landingPage}`, `Captured: ${data.capturedAt}`, data.referrerOrigin ? `Referrer origin: ${data.referrerOrigin}` : "", ...campaignFields.filter((key) => data[key]).map((key) => `UTM ${key}: ${data[key]}`)].filter(Boolean).join("\n") : "";
-  return ["Tumbler-page attribution (90-day window; not whole-site first touch)", touch("First tumbler landing", value.firstTumblerTouch), touch("Latest tumbler visit", value.lastTumblerTouch), `Submitted from: ${value.submittedFrom}`].filter(Boolean).join("\n\n");
+  return ["Tumbler-page attribution (90-day window; not whole-site first touch)", touch("First tumbler landing", value.firstTumblerTouch), touch("Latest known tumbler source", value.lastKnownTumblerTouch), touch("Latest tumbler visit", value.lastTumblerTouch), `Submitted from: ${value.submittedFrom}`].filter(Boolean).join("\n\n");
 }

@@ -10,6 +10,7 @@ import { splitVariantLabel } from "@/coffee/lib/variant-label";
 import { productCode } from "@/coffee/lib/catalog";
 import { formatCurrency } from "@/coffee/lib/money";
 import { getTumblerDeliveryEstimate } from "@/coffee/lib/tumbler-delivery-estimates";
+import { trackTumblerFunnelEvent } from "@/coffee/lib/tumbler-funnel-analytics";
 
 const deliveredPriceNote = "The prices **above** are for the **tumblers only**, and the range **below** is the **all-inclusive price** per tumbler.";
 
@@ -60,6 +61,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         document.dispatchEvent(new CustomEvent("flaskwholesale:quote-selection", {
             detail: { productId, productSlug, productName, selectedOption: selected.originalName, quantity: String(validQuantity()), color: selectedColor }
         }));
+        trackTumblerFunnelEvent("ask_about_product", { product_model: productSlug });
         const form = document.getElementById("rfq-form");
         form?.scrollIntoView({ behavior: "smooth", block: "start" });
         form?.querySelector('input[autocomplete="name"]')?.focus({ preventScroll: true });

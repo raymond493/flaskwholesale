@@ -9,9 +9,10 @@ import { productCode } from "@/coffee/lib/catalog";
 import { useCurrency } from "@/coffee/components/currency-provider";
 import { buildRfqMessage } from "@/coffee/lib/rfq-message";
 import { buildTumblerRfqSubmission, rfqProductOptions, rfqRowFromSelection, tumblerSelectionSummary } from "@/coffee/lib/rfq-selection";
-import { captureTumblerAttribution, currentTumblerAttribution } from "@/coffee/lib/inquiry-attribution";
+import { captureCurrentTumblerAttribution, currentTumblerAttribution } from "@/coffee/lib/inquiry-attribution";
 import { rfqAttemptAfterResponse, rfqAttemptForSubmission } from "@/coffee/lib/rfq-attempt";
 import { applyExplicitRfqSelection, editRfqSelection, initialRfqSelection, syncRfqConfiguration } from "@/coffee/lib/rfq-form-selection";
+import { trackTumblerFunnelEvent, trackTumblerRfqStartOnce } from "@/coffee/lib/tumbler-funnel-analytics";
 
 const emptyForm = { name: "", email: "", phone: "", company: "", country: "", state: "", postcode: "", message: "" };
 const inputClass = "w-full min-w-0 rounded-md border border-black/15 bg-white px-3 py-3";
@@ -31,6 +32,8 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
   const sending = useRef(false);
   const attempt = useRef(null);
   const trackedReferences = useRef(new Set());
+  const started = useRef(false);
+  const nativeValidationQueued = useRef(false);
   const { completeSubmittedItems, productSelection } = useInquiryList();
   const { currency } = useCurrency();
   const selectionScope = restoreInquiryDraft ? "inquiry-list" : defaultProduct?.slug || "general";
@@ -39,7 +42,7 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
     let active = true;
     fetch("/api/rfq").then((response) => response.json()).then((data) => { if (active) setEmailReady(data.configured === true); }).catch(() => {});
     try {
-      captureTumblerAttribution(window.localStorage, window.location.href, document.referrer);
+      captureCurrentTumblerAttribution();
     } catch {}
     return () => { active = false; };
   }, []);
@@ -69,13 +72,22 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
 
   const selection = buildTumblerRfqSubmission(form, rows, cmProducts);
   const selectionSummary = selection.ok ? tumblerSelectionSummary(selection.submission.inquiryItems) : [];
-  function setRows(update) { setRowSelection((current) => editRfqSelection(current, update)); }
+  function trackStart() { trackTumblerRfqStartOnce(started); }
+  function trackNativeInvalid() {
+    // Native required/number validation can emit once for each invalid input.
+    // Count the validation attempt once without collecting field contents.
+    if (nativeValidationQueued.current) return;
+    nativeValidationQueued.current = true;
+    trackTumblerFunnelEvent("rfq_error", { stage: "validation" });
+    setTimeout(() => { nativeValidationQueued.current = false; }, 0);
+  }
+  function setRows(update) { trackStart(); setRowSelection((current) => editRfqSelection(current, update)); }
   function updateField(field, value) { setForm((current) => ({ ...current, [field]: value })); }
   function changeRow(index, patch) { setRows((current) => current.map((row, item) => item === index ? { ...row, ...patch } : row)); }
 
   function currentSubmission() {
     const current = buildTumblerRfqSubmission(form, rows, cmProducts);
-    if (!current.ok) { setErrors({ productName: current.error }); return undefined; }
+    if (!current.ok) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setErrors({ productName: current.error }); return undefined; }
     let attribution;
     try { attribution = currentTumblerAttribution(window.localStorage, window.location.href); } catch {}
     return { ...current.submission, displayCurrency: currency, pageUrl: window.location.origin + window.location.pathname, ...(attribution ? { tumblerAttribution: attribution } : {}) };
@@ -96,14 +108,16 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
     if (!submission) return;
     const validation = validateRfq(submission);
     setErrors(validation.errors);
-    if (!validation.ok) return;
+    if (!validation.ok) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); return; }
     if (!emailReady) { continueWhatsApp(submission); return; }
     sending.current = true;
     setStatus("sending");
     setSendError("");
     attempt.current = rfqAttemptForSubmission(attempt.current, submission, () => crypto.randomUUID());
+    let responseStatus;
     try {
       const response = await fetch("/api/rfq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(attempt.current) });
+      responseStatus = response.status;
       const data = await response.json();
       attempt.current = rfqAttemptAfterResponse(attempt.current, response.status, data);
       if (!response.ok || !data.ok || !data.reference) throw Error(data.error || "Unable to confirm delivery.");
@@ -117,6 +131,7 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
       setStatus("sent");
       completeSubmittedItems(attempt.current.inquiryItems || []);
     } catch (error) {
+      trackTumblerFunnelEvent("rfq_error", { stage: responseStatus ? "server" : "network", http_status: responseStatus });
       setStatus("error");
       setSendError(error.message || "Unable to confirm delivery. Your details are preserved.");
     } finally { sending.current = false; }
@@ -124,18 +139,18 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
 
   async function attachArtwork(file) {
     if (!file) { setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: undefined })); return; }
-    if (file.size > 2 * 1024 * 1024) { setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." })); return; }
+    if (file.size > 2 * 1024 * 1024) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." })); return; }
     setReadingArtwork(true);
     try {
       const content = await fileToBase64(file);
       setForm((current) => ({ ...current, artwork: { name: file.name.replace(/[^\w .()-]/g, "_"), type: file.type || "application/octet-stream", content } }));
       setErrors((current) => ({ ...current, artwork: undefined }));
-    } catch { setErrors((current) => ({ ...current, artwork: "Could not read artwork. Please select it again." })); }
+    } catch { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setErrors((current) => ({ ...current, artwork: "Could not read artwork. Please select it again." })); }
     finally { setReadingArtwork(false); }
   }
 
   const locked = status === "sending" || status === "sent";
-  return <form id="rfq-form" onSubmit={submit} className="scroll-mt-28 rounded-lg border border-black/10 bg-cream p-5 shadow-soft sm:p-8">
+  return <form id="rfq-form" onSubmit={submit} onChangeCapture={trackStart} onInvalidCapture={trackNativeInvalid} className="scroll-mt-28 rounded-lg border border-black/10 bg-cream p-5 shadow-soft sm:p-8">
     <div className="mb-6">
       <p className="text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus"><T>Custom quote</T></p>
       <h2 className="mt-2 text-3xl font-bold"><T>Request custom pricing</T></h2>
