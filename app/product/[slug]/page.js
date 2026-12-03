@@ -12,7 +12,7 @@ export async function generateStaticParams() { return []; }
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
-  return product ? { title: product.title, description: `${product.title} for wholesale, custom logo, OEM and private-label projects from FlaskWholesale.` } : {};
+  return product ? { title: product.title, description: `${product.title} for wholesale, custom logo, OEM and private-label projects from FlaskWholesale.`, alternates: { canonical: `/product/${slug}` } } : {};
 }
 
 export default async function ProductPage({ params }) {

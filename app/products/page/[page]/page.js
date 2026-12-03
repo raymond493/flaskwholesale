@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ProductCatalog from "../../ProductCatalog";
+import { canonicalMetadata } from "@/lib/seo";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -10,7 +11,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { page } = await params;
-  return { title: `Wholesale Stainless Steel Drinkware – Page ${page}`, description: "Browse the FlaskWholesale stainless steel drinkware catalogue." };
+  return { title: `Wholesale Stainless Steel Drinkware – Page ${page}`, description: "Browse the FlaskWholesale stainless steel drinkware catalogue.", ...canonicalMetadata(`/products/page/${page}`) };
 }
 
 export default async function ProductsPageNumber({ params }) {

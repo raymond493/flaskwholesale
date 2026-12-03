@@ -5,7 +5,9 @@ import {RecentWorkBar,RecentWorkPreview} from "@/components/RecentWork";
 import CategoryGrid from "@/components/CategoryGrid";
 import { ProductGrid } from "@/components/ProductCard";
 import { getCategoryCards, getProducts, sortProductsForDisplay } from "@/lib/site";
+import { canonicalMetadata } from "@/lib/seo";
 
+export const metadata = canonicalMetadata("/");
 export const revalidate = 86400;
 
 export default async function Home() {

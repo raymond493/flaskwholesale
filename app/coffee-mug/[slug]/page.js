@@ -12,6 +12,8 @@ import { RfqForm } from "@/coffee/components/rfq-form";
 import { ProductQuoteConfigurator } from "@/coffee/components/product-quote-configurator";
 import { getProductBySlug, getProductOptions, getProductSlugs, getRelatedProducts } from "@/coffee/lib/products";
 import { catalogCategory, displayProductName, packagingCategories, productCode } from "@/coffee/lib/catalog";
+import { buildCoffeeProductJsonLd } from "@/coffee/lib/product-structured-data";
+import { site } from "@/lib/site";
 export const dynamic = "force-static";
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -42,17 +44,9 @@ export default async function ProductPage({ params }) {
     const code = productCode(product.slug);
     const categoryLabel = category === "insulated-tumblers" ? "Coffee Mug" : packagingCategories.find((entry) => entry.slug === category)?.label || "Products";
     const hasSpecificVariants = product.variants.some((variant) => variant.material !== "Food-grade paper or plastic" || variant.wallType !== "Custom");
-    const productJsonLd = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: product.name,
-        image: galleryImages.map((image) => image.imageUrl),
-        description: product.shortDescription || product.description,
-        brand: { "@type": "Brand", name: "FlaskWholesale" },
-        offers: product.fromPriceAud ? { "@type": "Offer", priceCurrency: "AUD", price: product.fromPriceAud, availability: "https://schema.org/InStock", url: `https://www.flaskwholesale.com/coffee-mug/${product.slug}` } : undefined
-    };
+    const productJsonLd = buildCoffeeProductJsonLd(product, galleryImages, site.origin, code);
     return (<main className="pb-24 md:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}/>
+      {productJsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}/> : null}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 pt-4 text-xs text-slate-500 sm:px-6 sm:pt-6 sm:text-sm lg:px-8">
           <Link href="/" prefetch={false}>Home</Link> <span aria-hidden="true">/</span> <Link href="/coffee-mug" prefetch={false}>{categoryLabel}</Link> <span aria-hidden="true">/</span> <span className="text-slate-800 sm:hidden">{code || "Product"}</span><span className="hidden text-slate-800 sm:inline">{displayProductName(product.name)}</span>

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { getArticles } from "@/lib/sanity";
+import { canonicalMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Knowledge Center", description: "Practical custom stainless steel drinkware guides for buyers and private-label brands." };
+export const metadata = { title: "Knowledge Center", description: "Practical custom stainless steel drinkware guides for buyers and private-label brands.", ...canonicalMetadata("/knowledge-center") };
 export const revalidate = 86400;
 
 export default async function KnowledgePage() {

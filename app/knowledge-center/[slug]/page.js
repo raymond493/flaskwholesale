@@ -4,12 +4,13 @@ import PageHero from "@/components/PageHero";
 import ContentPage from "@/components/ContentPage";
 import { articles } from "@/lib/site";
 import { getSitePageBySlug } from "@/lib/sanity";
+import { canonicalMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
 export async function generateStaticParams() { return []; }
 
-export async function generateMetadata({ params }) { const { slug } = await params; const migrated = await getSitePageBySlug(slug); const item = articles[slug]; return migrated ? { title:migrated.title, description:migrated.summary } : item ? { title:item[0], description:item[1] } : {}; }
+export async function generateMetadata({ params }) { const { slug } = await params; const migrated = await getSitePageBySlug(slug); const item = articles[slug]; return migrated ? { title:migrated.title, description:migrated.summary, ...canonicalMetadata(`/knowledge-center/${slug}`) } : item ? { title:item[0], description:item[1], ...canonicalMetadata(`/knowledge-center/${slug}`) } : {}; }
 
 export default async function ArticlePage({ params }) {
   const { slug } = await params; const migrated = await getSitePageBySlug(slug); if (migrated) return <ContentPage page={migrated} />; const item = articles[slug]; if (!item) notFound(); const [title,description] = item;

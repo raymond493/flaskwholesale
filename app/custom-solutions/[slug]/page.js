@@ -5,6 +5,7 @@ import QuoteForm from "@/components/QuoteForm";
 import ContentPage from "@/components/ContentPage";
 import { solutions } from "@/lib/site";
 import { getSitePageBySlug } from "@/lib/sanity";
+import { canonicalMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -12,7 +13,7 @@ export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params; const migrated = await getSitePageBySlug(slug); const item = solutions[slug];
-  return migrated ? { title: migrated.title, description: migrated.summary } : item ? { title: item[0], description: item[1] } : {};
+  return migrated ? { title: migrated.title, description: migrated.summary, ...canonicalMetadata(`/custom-solutions/${slug}`) } : item ? { title: item[0], description: item[1], ...canonicalMetadata(`/custom-solutions/${slug}`) } : {};
 }
 
 export default async function SolutionPage({ params }) {

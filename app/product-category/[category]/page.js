@@ -3,6 +3,7 @@ import Cta from "@/components/Cta";
 import PageHero from "@/components/PageHero";
 import { ProductGrid } from "@/components/ProductCard";
 import { categories, getCategoryProducts } from "@/lib/site";
+import { canonicalMetadata } from "@/lib/seo";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -11,7 +12,7 @@ export async function generateStaticParams() { return []; }
 export async function generateMetadata({ params }) {
   const { category: key } = await params;
   const category = categories[key];
-  return category ? { title: category.title, description: category.copy } : {};
+  return category ? { title: category.title, description: category.copy, ...canonicalMetadata(`/product-category/${key}`) } : {};
 }
 
 export default async function CategoryPage({ params }) {

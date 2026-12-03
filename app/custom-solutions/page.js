@@ -2,8 +2,9 @@ import Link from "next/link";
 import Cta from "@/components/Cta";
 import PageHero from "@/components/PageHero";
 import { solutions } from "@/lib/site";
+import { canonicalMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Custom Drinkware Solutions", description: "Custom logo, colour, packaging, surface finishing, private label and mould development for stainless steel drinkware." };
+export const metadata = { title: "Custom Drinkware Solutions", description: "Custom logo, colour, packaging, surface finishing, private label and mould development for stainless steel drinkware.", ...canonicalMetadata("/stainless-steel-drinkware-custom-solutions") };
 export const revalidate = 86400;
 
 export default function SolutionsPage() {
