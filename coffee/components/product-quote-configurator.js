@@ -12,6 +12,7 @@ import { formatCurrency } from "@/coffee/lib/money";
 import { getTumblerDeliveryEstimate } from "@/coffee/lib/tumbler-delivery-estimates";
 import { trackTumblerFunnelEvent } from "@/coffee/lib/tumbler-funnel-analytics";
 import { cm04ColourSlug, cm04SelectedImage, getCM04ColourOption } from "@/coffee/lib/cm04-colours";
+import { colourImageCache } from "@/coffee/lib/colour-image-cache";
 import { commercialMarketNote } from "@/coffee/lib/product-commercial-content";
 
 export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy }) {
@@ -20,6 +21,9 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     const { rates, currency, formatAudAmount, formatUsdAmount } = useCurrency();
     const availableColors = useMemo(() => colors || [], [colors]);
     const cm04Options = productSlug === cm04ColourSlug ? colorOptions : [];
+    function prepareColour(option) {
+        if (option.previewImageUrl && !navigator.connection?.saveData) void colourImageCache.load(option.previewImageUrl, "high").catch(() => {});
+    }
     const options = useMemo(() => (variants.length ? variants : [{ name: "Standard", size: "Standard", material: "", wallType: "", moq }]).map((variant, index) => ({
         id: `${index}-${variant.size}`,
         size: variant.size,
@@ -111,7 +115,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
           </div>
         </fieldset>) : null}
 
-      {availableColors.length ? <fieldset className="mt-6 min-w-0"><legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Colour"}</T></legend><div className="mt-3 flex min-w-0 flex-wrap gap-2">{cm04Options.length ? cm04Options.map((option) => <button key={option.id} type="button" aria-pressed={selectedColor === option.label} onClick={() => chooseColor(option.label)} style={{ borderColor: selectedColor === option.label ? "var(--brand)" : "#dce3df", backgroundColor: selectedColor === option.label ? "#fff0e9" : "#fff", color: selectedColor === option.label ? "var(--brand-dark)" : "#17211f" }} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"><span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/10" style={{ background: option.id === "stainless-steel" ? "linear-gradient(120deg,#838a8f 0%,#e5e8e9 35%,#a5adb1 60%,#d9dddf 100%)" : option.hex }} /><span>{option.label}</span></button>) : availableColors.map((color) => <button key={color} type="button" aria-pressed={selectedColor === color} onClick={() => chooseColor(color)} className={`rounded-full border px-4 py-2 text-sm ${selectedColor === color ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>{color}</button>)}</div></fieldset> : null}
+      {availableColors.length ? <fieldset className="mt-6 min-w-0"><legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Colour"}</T></legend><div className="mt-3 flex min-w-0 flex-wrap gap-2">{cm04Options.length ? cm04Options.map((option) => <button key={option.id} type="button" aria-pressed={selectedColor === option.label} onPointerEnter={() => prepareColour(option)} onFocus={() => prepareColour(option)} onPointerDown={() => prepareColour(option)} onClick={() => chooseColor(option.label)} style={{ borderColor: selectedColor === option.label ? "var(--brand)" : "#dce3df", backgroundColor: selectedColor === option.label ? "#fff0e9" : "#fff", color: selectedColor === option.label ? "var(--brand-dark)" : "#17211f" }} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"><span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/10" style={{ background: option.id === "stainless-steel" ? "linear-gradient(120deg,#838a8f 0%,#e5e8e9 35%,#a5adb1 60%,#d9dddf 100%)" : option.hex }} /><span>{option.label}</span></button>) : availableColors.map((color) => <button key={color} type="button" aria-pressed={selectedColor === color} onClick={() => chooseColor(color)} className={`rounded-full border px-4 py-2 text-sm ${selectedColor === color ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>{color}</button>)}</div></fieldset> : null}
 
       {model && colourMixingNote ? <p id="tumbler-quantity-note" className="mt-5 text-sm leading-6 text-slate-600"><T>{colourMixingNote}</T></p> : null}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">

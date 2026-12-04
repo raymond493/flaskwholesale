@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { optimizedImageUrl } from "@/coffee/lib/images";
 import { ResponsiveProductImage } from "./responsive-product-image";
+import { ColourProductImage } from "./colour-product-image";
 import { productGalleryMedia } from "@/coffee/lib/product-media";
 import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption, initialCM04MediaIndex } from "@/coffee/lib/cm04-colours";
 import { useInquiryList } from "@/coffee/components/inquiry-list";
@@ -17,6 +18,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
     const contextColor = productSelection?.productSlug === productSlug ? productSelection.color : undefined;
     const exactColourGallery = productSlug === cm04ColourSlug;
     const current = media[active] || media[0];
+    const colourPreviews = useMemo(() => media.filter(entry => entry.type === "image" && entry.image.colorId && entry.image.previewImageUrl).map(entry => entry.image), [media]);
     useEffect(() => {
         if (!exactColourGallery || !contextColor) return;
         const colour = getCM04ColourOption(productSlug, contextColor, colorOptions);
@@ -76,7 +78,9 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
           </div>) : current ? (<>
             <button type="button" onClick={() => { if (!swiped.current)
             setZoomed(true); swiped.current = false; }} className="absolute inset-0 z-10 cursor-zoom-in" aria-label="Open larger product image"/>
-            <ResponsiveProductImage src={current.image.previewImageUrl || current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>
+            {exactColourGallery && current.image.colorId && current.image.previewImageUrl
+              ? <ColourProductImage image={current.image} previews={colourPreviews} productName={productName}/>
+              : <ResponsiveProductImage src={current.image.previewImageUrl || current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>}
           </>) : null}
         {media.length > 1 ? (<>
             <GalleryArrow label="Previous media" side="left" onClick={() => move(-1)}><ChevronLeft size={22}/></GalleryArrow>
@@ -102,7 +106,9 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
       {zoomed && current?.type === "image" ? (<div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Product image viewer">
           <button type="button" onClick={() => setZoomed(false)} className="absolute right-4 top-4 z-20 rounded-full bg-white p-3 text-slate-950" aria-label="Close image viewer"><X size={24}/></button>
           <div className="relative h-[88vh] w-[92vw]">
-            <Image src={optimizedImageUrl(current.image.imageUrl, 1800, 88)} alt={current.image.alt || productName} fill unoptimized sizes="92vw" className="object-contain" priority/>
+            {exactColourGallery && current.image.colorId && current.image.previewImageUrl
+              ? <ColourProductImage image={{ ...current.image, previewImageUrl: optimizedImageUrl(current.image.imageUrl, 1800, 88) }} fallbackImage={current.image} productName={productName} zoom/>
+              : <Image src={optimizedImageUrl(current.image.imageUrl, 1800, 88)} alt={current.image.alt || productName} fill unoptimized sizes="92vw" className="object-contain" priority/>}
           </div>
           {media.length > 1 ? (<>
               <GalleryArrow label="Previous media" side="left" onClick={() => move(-1)} fixed><ChevronLeft size={26}/></GalleryArrow>
