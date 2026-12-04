@@ -5,119 +5,119 @@
     {
       "id": "lavender",
       "label": "Lavender",
-      "hex": "#e4cbe8",
-      "imageUrl": "/coffee/cm04-colours/lavender-reference12-v2.webp",
+      "hex": "#eed3f1",
+      "imageUrl": "/coffee/cm04-colours/lavender-original-colour-v3.webp",
       "alt": "Lavender CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/cfa3b2a25a699c511323a4e394eab31aeb393b4c-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/lavender-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/lavender-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/lavender-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/lavender-original-colour-v3-preview.webp"
     },
     {
       "id": "teal",
       "label": "Teal",
-      "hex": "#39737f",
-      "imageUrl": "/coffee/cm04-colours/teal-reference12-v2.webp",
+      "hex": "#2b8391",
+      "imageUrl": "/coffee/cm04-colours/teal-original-colour-v3.webp",
       "alt": "Teal CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/b8982d86e155995af6bd3a9b9057c0a7887ce306-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/teal-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/teal-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/teal-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/teal-original-colour-v3-preview.webp"
     },
     {
       "id": "light-blue",
       "label": "Light Blue",
-      "hex": "#c0ddeb",
-      "imageUrl": "/coffee/cm04-colours/light-blue-reference12-v2.webp",
+      "hex": "#b6e1f3",
+      "imageUrl": "/coffee/cm04-colours/light-blue-original-colour-v3.webp",
       "alt": "Light Blue CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/be3a0222960c5c907d59517d054243f1fa56dc9d-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/light-blue-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/light-blue-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/light-blue-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/light-blue-original-colour-v3-preview.webp"
     },
     {
       "id": "cream",
       "label": "Cream",
-      "hex": "#f4ecd8",
-      "imageUrl": "/coffee/cm04-colours/cream-reference12-v2.webp",
+      "hex": "#f7f0e0",
+      "imageUrl": "/coffee/cm04-colours/cream-original-colour-v3.webp",
       "alt": "Cream CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/474917d76dc8217bf0ec78dd769e29228849c23a-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/cream-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/cream-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/cream-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/cream-original-colour-v3-preview.webp"
     },
     {
       "id": "navy-blue",
       "label": "Navy Blue",
-      "hex": "#39435c",
-      "imageUrl": "/coffee/cm04-colours/navy-blue-reference12-v2.webp",
+      "hex": "#384258",
+      "imageUrl": "/coffee/cm04-colours/navy-blue-original-colour-v3.webp",
       "alt": "Navy Blue CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
-      "thumbnailUrl": "/coffee/cm04-colours/navy-blue-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/navy-blue-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/navy-blue-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/navy-blue-original-colour-v3-preview.webp"
     },
     {
       "id": "stainless-steel",
       "label": "Stainless Steel",
-      "hex": "#afaeae",
-      "imageUrl": "/coffee/cm04-colours/stainless-steel-reference12-v2.webp",
+      "hex": "#cdcccd",
+      "imageUrl": "/coffee/cm04-colours/stainless-steel-original-colour-v3.webp",
       "alt": "Stainless Steel CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
-      "thumbnailUrl": "/coffee/cm04-colours/stainless-steel-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/stainless-steel-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/stainless-steel-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/stainless-steel-original-colour-v3-preview.webp"
     },
     {
       "id": "red",
       "label": "Red",
-      "hex": "#c52728",
-      "imageUrl": "/coffee/cm04-colours/red-reference12-v2.webp",
+      "hex": "#db3635",
+      "imageUrl": "/coffee/cm04-colours/red-original-colour-v3.webp",
       "alt": "Red CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/77eaf1d1a380198ad71016f4fd72f64613c68f40-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/red-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/red-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/red-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/red-original-colour-v3-preview.webp"
     },
     {
       "id": "black",
       "label": "Black",
-      "hex": "#343434",
-      "imageUrl": "/coffee/cm04-colours/black-reference12-v2.webp",
+      "hex": "#383939",
+      "imageUrl": "/coffee/cm04-colours/black-original-colour-v3.webp",
       "alt": "Black CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/066df95239137aae4d8ded592b46e60601a923f0-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/black-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/black-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/black-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/black-original-colour-v3-preview.webp"
     },
     {
       "id": "sage-green",
       "label": "Sage Green",
-      "hex": "#95a87b",
-      "imageUrl": "/coffee/cm04-colours/sage-green-reference12-v2.webp",
+      "hex": "#a1bf93",
+      "imageUrl": "/coffee/cm04-colours/sage-green-original-colour-v3.webp",
       "alt": "Sage Green CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/1860ee9fb5aa8e40d12fa9ebe2ef85e4c45f0aa5-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/sage-green-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/sage-green-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/sage-green-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/sage-green-original-colour-v3-preview.webp"
     },
     {
       "id": "beige",
       "label": "Beige",
-      "hex": "#e9ceb1",
-      "imageUrl": "/coffee/cm04-colours/beige-reference12-v2.webp",
+      "hex": "#e9c8a7",
+      "imageUrl": "/coffee/cm04-colours/beige-original-colour-v3.webp",
       "alt": "Beige CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
-      "thumbnailUrl": "/coffee/cm04-colours/beige-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/beige-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/beige-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/beige-original-colour-v3-preview.webp"
     },
     {
       "id": "pink",
       "label": "Pink",
-      "hex": "#edbfd9",
-      "imageUrl": "/coffee/cm04-colours/pink-reference12-v2.webp",
+      "hex": "#fac6e1",
+      "imageUrl": "/coffee/cm04-colours/pink-original-colour-v3.webp",
       "alt": "Pink CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/1f0ca9981e11094b74fe9c3c0e6f72333bc04285-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/pink-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/pink-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/pink-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/pink-original-colour-v3-preview.webp"
     },
     {
       "id": "white",
       "label": "White",
-      "hex": "#e4e5ea",
-      "imageUrl": "/coffee/cm04-colours/white-reference12-v2.webp",
+      "hex": "#edeff4",
+      "imageUrl": "/coffee/cm04-colours/white-original-colour-v3.webp",
       "alt": "White CM-04 insulated coffee tumblers in 16oz, 12oz and 8oz, shown left to right",
       "legacyImageUrl": "https://cdn.sanity.io/images/rbq1eoim/ecopak-coffee-cups-production/ac026109ec0e494961099f8fdebb5c4870cdb8c6-1254x1254.png",
-      "thumbnailUrl": "/coffee/cm04-colours/white-reference12-v2-thumb.webp",
-      "previewImageUrl": "/coffee/cm04-colours/white-reference12-v2-preview.webp"
+      "thumbnailUrl": "/coffee/cm04-colours/white-original-colour-v3-thumb.webp",
+      "previewImageUrl": "/coffee/cm04-colours/white-original-colour-v3-preview.webp"
     }
   ]
 }
