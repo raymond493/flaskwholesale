@@ -6,25 +6,46 @@ import { optimizedImageUrl } from "@/coffee/lib/images";
 import { ResponsiveProductImage } from "./responsive-product-image";
 import { ColourProductImage } from "./colour-product-image";
 import { productGalleryMedia } from "@/coffee/lib/product-media";
-import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption, initialCM04MediaIndex } from "@/coffee/lib/cm04-colours";
-import { useInquiryList } from "@/coffee/components/inquiry-list";
-export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, defaultColorId, colorOptions = [] }) {
+import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption } from "@/coffee/lib/cm04-colours";
+import { colourImageCache } from "@/coffee/lib/colour-image-cache";
+export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, colorOptions = [] }) {
     const media = useMemo(() => productGalleryMedia(images, videoUrls, videoPosterUrl), [images, videoUrls, videoPosterUrl]);
-    const [active, setActive] = useState(() => initialCM04MediaIndex(productSlug, media, defaultColorId));
+    const [active, setActive] = useState(0);
     const [zoomed, setZoomed] = useState(false);
     const touchStart = useRef(null);
     const swiped = useRef(false);
-    const { productSelection } = useInquiryList();
-    const contextColor = productSelection?.productSlug === productSlug ? productSelection.color : undefined;
+    const heroContainer = useRef(null);
+    const backgroundWarm = useRef(null);
+    const warmingStarted = useRef(false);
     const exactColourGallery = productSlug === cm04ColourSlug;
     const current = media[active] || media[0];
     const colourPreviews = useMemo(() => media.filter(entry => entry.type === "image" && entry.image.colorId && entry.image.previewImageUrl).map(entry => entry.image), [media]);
     useEffect(() => {
-        if (!exactColourGallery || !contextColor) return;
-        const colour = getCM04ColourOption(productSlug, contextColor, colorOptions);
-        const match = colour ? cm04ColourMediaIndex(media, colour.id) : -1;
-        if (match >= 0) setActive(match);
-    }, [contextColor, exactColourGallery, productSlug, media, colorOptions]);
+        if (!exactColourGallery || warmingStarted.current || navigator.connection?.saveData) return;
+        const hero = heroContainer.current?.querySelector("img");
+        if (!hero) return;
+        let cancelled = false, idle, timer;
+        async function settled() {
+            if (hero.naturalWidth && hero.decode) { try { await hero.decode(); } catch {} }
+            if (cancelled || warmingStarted.current) return;
+            const start = () => {
+                if (cancelled || warmingStarted.current) return;
+                warmingStarted.current = true;
+                backgroundWarm.current = colourImageCache.warm(colourPreviews.map(image => image.previewImageUrl), 2);
+            };
+            if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 1000 });
+            else timer = setTimeout(start, 0);
+        }
+        if (hero.complete) void settled();
+        else { hero.addEventListener("load", settled, { once: true }); hero.addEventListener("error", settled, { once: true }); }
+        return () => {
+            cancelled = true;
+            hero.removeEventListener("load", settled); hero.removeEventListener("error", settled);
+            if (idle !== undefined) window.cancelIdleCallback(idle);
+            if (timer !== undefined) clearTimeout(timer);
+        };
+    }, [active, exactColourGallery, colourPreviews]);
+    useEffect(() => () => backgroundWarm.current?.cancel(), []);
     useEffect(() => {
         function showColor(event) {
             const detail = event.detail || {};
@@ -62,7 +83,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
         setActive((index) => (index + offset + media.length) % media.length);
     }
     return (<div className="min-w-0 w-full">
-      <div className="group relative aspect-square w-full touch-pan-y overflow-hidden rounded-lg bg-[#f7f7f7]" onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; swiped.current = false; }} onTouchEnd={(event) => {
+      <div ref={heroContainer} className="group relative aspect-square w-full touch-pan-y overflow-hidden rounded-lg bg-[#f7f7f7]" onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; swiped.current = false; }} onTouchEnd={(event) => {
             if (!touchStart.current || current?.type === "video")
                 return;
             const dx = event.changedTouches[0].clientX - touchStart.current.x;
@@ -79,7 +100,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
             <button type="button" onClick={() => { if (!swiped.current)
             setZoomed(true); swiped.current = false; }} className="absolute inset-0 z-10 cursor-zoom-in" aria-label="Open larger product image"/>
             {exactColourGallery && current.image.colorId && current.image.previewImageUrl
-              ? <ColourProductImage image={current.image} previews={colourPreviews} productName={productName}/>
+              ? <ColourProductImage image={current.image} productName={productName}/>
               : <ResponsiveProductImage src={current.image.previewImageUrl || current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>}
           </>) : null}
         {media.length > 1 ? (<>

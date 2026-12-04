@@ -2,15 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { colourImageCache, createLatestColourRequest } from "@/coffee/lib/colour-image-cache";
 
-export function ColourProductImage({ image, previews = [], productName, fallbackImage, zoom = false }) {
+export function ColourProductImage({ image, productName, fallbackImage, zoom = false }) {
     const src = image.previewImageUrl;
     const [displayed, setDisplayed] = useState(fallbackImage || image);
     const [failed, setFailed] = useState("");
     const [attempt, setAttempt] = useState(0);
     const latest = useRef(null);
-    const initialSrc = useRef(src);
     if (!latest.current) latest.current = createLatestColourRequest(colourImageCache);
-    const previewKey = previews.map(preview => preview.previewImageUrl).filter(Boolean).join("\n");
 
     useEffect(() => {
         const request = latest.current;
@@ -30,21 +28,6 @@ export function ColourProductImage({ image, previews = [], productName, fallback
         }).catch(() => {});
         return () => { current = false; };
     }, [fallbackImage]);
-
-    useEffect(() => {
-        let stopped = false, batch, idle, timer;
-        // Do not compete with the first product image. Data-saving connections
-        // still load the chosen colour immediately, but skip background work.
-        colourImageCache.load(initialSrc.current, "high").catch(() => {}).then(() => {
-            if (stopped || navigator.connection?.saveData || !previewKey) return;
-            const start = () => {
-                if (!stopped) batch = colourImageCache.warm(previewKey.split("\n").filter(url => url && url !== initialSrc.current), 2);
-            };
-            if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 1000 });
-            else timer = setTimeout(start, 0);
-        });
-        return () => { stopped = true; batch?.cancel(); if (idle !== undefined) window.cancelIdleCallback(idle); if (timer !== undefined) clearTimeout(timer); };
-    }, [previewKey]);
 
     const ready = colourImageCache.isReady(src);
     const visible = ready ? image : fallbackImage && colourImageCache.isReady(fallbackImage.previewImageUrl) ? fallbackImage : displayed;

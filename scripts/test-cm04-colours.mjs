@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createClient } from "@sanity/client";
 import legacyFixture from "../coffee/lib/cm04-colour-options.json" with { type: "json" };
 const manifest={...legacyFixture,colours:legacyFixture.colours.map(option=>({...option,imageUrl:`https://cdn.sanity.io/images/cmsfixture/production/${option.id}-1254x1254.png`,previewImageUrl:`https://cdn.sanity.io/images/cmsfixture/production/${option.id}-1254x1254.png?w=720&fm=png`,thumbnailUrl:`https://cdn.sanity.io/images/cmsfixture/production/${option.id}-1254x1254.png?w=180&fm=webp&q=95`}))};
-import { cm04ColourMediaIndex, cm04SelectedImage, getCM04ColourFields, getCM04ColourOption, initialCM04MediaIndex } from "../coffee/lib/cm04-colours.js";
+import { cm04ColourMediaIndex, cm04SelectedImage, getCM04ColourFields, getCM04ColourOption } from "../coffee/lib/cm04-colours.js";
 import { productGalleryMedia } from "../coffee/lib/product-media.js";
 import { buildTumblerRfqSubmission, rfqRowFromSelection } from "../coffee/lib/rfq-selection.js";
 
@@ -58,10 +58,6 @@ const originalMedia = productGalleryMedia(replacedOriginals, raw.videoUrls);
 const media = productGalleryMedia(fields.galleryImages, raw.videoUrls);
 const mediaUrl = (entry) => entry.type === "image" ? entry.image.imageUrl : entry.url;
 assert.deepEqual(media.slice(0, originalMedia.length).map(mediaUrl), originalMedia.map(mediaUrl));
-const initial = initialCM04MediaIndex(manifest.slug, media, manifest.defaultColorId);
-assert.notEqual(initial, 0);
-assert.equal(media[initial].image.colorId, "lavender");
-assert.equal(initialCM04MediaIndex("cm03-not-cm04", media, manifest.defaultColorId), 0);
 assert.equal(cm04ColourMediaIndex([{ type: "image", image: { alt: "Navy Blue but no verified colour ID", imageUrl: "/unrelated.webp" } }], "navy-blue"), -1);
 assert.notEqual(cm04ColourMediaIndex(media, "navy-blue"), cm04ColourMediaIndex(media, "light-blue"));
 

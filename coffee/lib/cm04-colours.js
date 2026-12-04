@@ -33,11 +33,6 @@ export function cm04ColourMediaIndex(media, colorId) {
   return media.findIndex((entry) => entry.type === "image" && entry.image.colorId === colorId);
 }
 
-export function initialCM04MediaIndex(slug, media, defaultColorId) {
-  const match = slug === cm04ColourSlug ? cm04ColourMediaIndex(media, defaultColorId) : -1;
-  return match >= 0 ? match : 0;
-}
-
 export function cm04SelectedImage(slug, color, fallback, options = []) {
   return getCM04ColourOption(slug, color, options)?.imageUrl || fallback;
 }
