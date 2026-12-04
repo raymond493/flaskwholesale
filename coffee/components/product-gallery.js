@@ -5,18 +5,37 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { optimizedImageUrl } from "@/coffee/lib/images";
 import { ResponsiveProductImage } from "./responsive-product-image";
 import { productGalleryMedia } from "@/coffee/lib/product-media";
-export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName }) {
-    const [active, setActive] = useState(0);
+import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption, initialCM04MediaIndex } from "@/coffee/lib/cm04-colours";
+import { useInquiryList } from "@/coffee/components/inquiry-list";
+export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, defaultColorId }) {
+    const media = useMemo(() => productGalleryMedia(images, videoUrls, videoPosterUrl), [images, videoUrls, videoPosterUrl]);
+    const [active, setActive] = useState(() => initialCM04MediaIndex(productSlug, media, defaultColorId));
     const [zoomed, setZoomed] = useState(false);
     const touchStart = useRef(null);
     const swiped = useRef(false);
-    const media = useMemo(() => productGalleryMedia(images, videoUrls, videoPosterUrl), [images, videoUrls, videoPosterUrl]);
+    const { productSelection } = useInquiryList();
+    const contextColor = productSelection?.productSlug === productSlug ? productSelection.color : undefined;
+    const exactColourGallery = productSlug === cm04ColourSlug;
     const current = media[active] || media[0];
     useEffect(() => {
+        if (!exactColourGallery || !contextColor) return;
+        const colour = getCM04ColourOption(productSlug, contextColor);
+        const match = colour ? cm04ColourMediaIndex(media, colour.id) : -1;
+        if (match >= 0) setActive(match);
+    }, [contextColor, exactColourGallery, productSlug, media]);
+    useEffect(() => {
         function showColor(event) {
-            const detail = event.detail;
+            const detail = event.detail || {};
+            if (exactColourGallery) {
+                if (detail.productSlug !== productSlug) return;
+                const colour = getCM04ColourOption(productSlug, detail.colorId);
+                const match = colour ? cm04ColourMediaIndex(media, colour.id) : -1;
+                if (match >= 0) setActive(match);
+                return;
+            }
             if (detail.productName !== productName)
                 return;
+            if (typeof detail.color !== "string") return;
             let match = -1;
             media.forEach((entry, index) => {
                 if (entry.type === "image" && entry.image.alt?.toLowerCase().startsWith(detail.color.toLowerCase() + " "))
@@ -27,7 +46,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
         }
         document.addEventListener("flaskwholesale:product-colour", showColor);
         return () => document.removeEventListener("flaskwholesale:product-colour", showColor);
-    }, [media, productName]);
+    }, [media, productName, productSlug, exactColourGallery]);
     useEffect(() => {
         if (!zoomed)
             return;
@@ -57,7 +76,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
           </div>) : current ? (<>
             <button type="button" onClick={() => { if (!swiped.current)
             setZoomed(true); swiped.current = false; }} className="absolute inset-0 z-10 cursor-zoom-in" aria-label="Open larger product image"/>
-            <ResponsiveProductImage src={current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>
+            <ResponsiveProductImage src={current.image.previewImageUrl || current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>
           </>) : null}
         {media.length > 1 ? (<>
             <GalleryArrow label="Previous media" side="left" onClick={() => move(-1)}><ChevronLeft size={22}/></GalleryArrow>
@@ -75,7 +94,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
                       <Play size={20} fill="currentColor" className="ml-0.5"/>
                     </span>
                   </span>
-                </span>) : (<Image src={optimizedImageUrl(entry.image.imageUrl, 180, 72)} alt={entry.image.alt || productName + " " + (index + 1)} fill unoptimized sizes="80px" className="object-cover"/>)}
+                </span>) : (<Image src={entry.image.thumbnailUrl || optimizedImageUrl(entry.image.imageUrl, 180, 72)} alt={entry.image.alt || productName + " " + (index + 1)} fill unoptimized sizes="80px" className="object-cover"/>)}
             </button>))}
         </div>) : null}
       {media.length > 1 ? <p className="mt-1 text-center text-xs text-slate-500 sm:hidden" aria-live="polite">{active + 1} / {media.length} · Swipe to explore</p> : null}

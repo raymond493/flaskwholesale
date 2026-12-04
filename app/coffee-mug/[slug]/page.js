@@ -60,11 +60,11 @@ export default async function ProductPage({ params }) {
             <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">
-            <ProductGallery images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name}/>
+            <ProductGallery key={product.slug} images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug} defaultColorId={product.defaultColorId}/>
             <p className="mt-4 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-2">
-              <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} moq={product.moq}/>
+              <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} colorOptions={product.colorOptions} defaultColorId={product.defaultColorId} moq={product.moq}/>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.sample ? <AddSampleButton product={product}/> : null}
               {typeof product.fromPriceAud === "number" ? <Link href="#quote" className="rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white">Request custom quote</Link> : null}
