@@ -12,10 +12,9 @@ import { formatCurrency } from "@/coffee/lib/money";
 import { getTumblerDeliveryEstimate } from "@/coffee/lib/tumbler-delivery-estimates";
 import { trackTumblerFunnelEvent } from "@/coffee/lib/tumbler-funnel-analytics";
 import { cm04ColourSlug, cm04SelectedImage, getCM04ColourOption } from "@/coffee/lib/cm04-colours";
+import { commercialMarketNote } from "@/coffee/lib/product-commercial-content";
 
-const deliveredPriceNote = "The prices **above** are for the **tumblers only**, and the range **below** is the **all-inclusive price** per tumbler.";
-
-export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq }) {
+export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy }) {
     const t = useSiteTranslation();
     const { addItem, updateProductSelection } = useInquiryList();
     const { rates, currency, formatAudAmount, formatUsdAmount } = useCurrency();
@@ -38,8 +37,9 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         document.dispatchEvent(new CustomEvent("flaskwholesale:product-colour", { detail: { productName, color, ...(option ? { productSlug, colorId: option.id } : {}) } }));
     }
     const selected = options.find((option) => option.id === selectedId) || options[0];
-    const model = productCode(productSlug);
-    const delivered = getTumblerDeliveryEstimate(model, { name: selected?.label, size: selected?.size }, currency);
+    const model = productCode(productSlug, modelCode);
+    const delivered = getTumblerDeliveryEstimate(model, { name: selected?.label, size: selected?.size }, currency, deliveredPricing);
+    const destinationNote = commercialMarketNote(commercialCopy, currency);
     const displayedMinimum = model ? selected?.minimumOrder : moq;
     const [quantity, setQuantity] = useState("1");
     const validQuantity = () => /^\d+$/.test(quantity) && Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1;
@@ -113,7 +113,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
 
       {availableColors.length ? <fieldset className="mt-6 min-w-0"><legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Colour"}</T></legend><div className="mt-3 flex min-w-0 flex-wrap gap-2">{cm04Options.length ? cm04Options.map((option) => <button key={option.id} type="button" aria-pressed={selectedColor === option.label} onClick={() => chooseColor(option.label)} style={{ borderColor: selectedColor === option.label ? "var(--brand)" : "#dce3df", backgroundColor: selectedColor === option.label ? "#fff0e9" : "#fff", color: selectedColor === option.label ? "var(--brand-dark)" : "#17211f" }} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"><span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/10" style={{ background: option.id === "stainless-steel" ? "linear-gradient(120deg,#838a8f 0%,#e5e8e9 35%,#a5adb1 60%,#d9dddf 100%)" : option.hex }} /><span>{option.label}</span></button>) : availableColors.map((color) => <button key={color} type="button" aria-pressed={selectedColor === color} onClick={() => chooseColor(color)} className={`rounded-full border px-4 py-2 text-sm ${selectedColor === color ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>{color}</button>)}</div></fieldset> : null}
 
-      {model ? <p id="tumbler-quantity-note" className="mt-5 text-sm leading-6 text-slate-600"><T>{"Each size has its own minimum order. You can mix colours within that size."}</T></p> : null}
+      {model && colourMixingNote ? <p id="tumbler-quantity-note" className="mt-5 text-sm leading-6 text-slate-600"><T>{colourMixingNote}</T></p> : null}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="block">
           <span className="mb-2 block text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Quantity"}</T></span>
@@ -132,13 +132,13 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
       </div>
       {model ? <button type="button" onClick={askAboutProduct} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-eucalyptus/30 bg-white px-4 py-2.5 text-sm font-semibold text-eucalyptus transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eucalyptus focus-visible:ring-offset-2"><T>{"Ask about this cup"}</T></button> : null}
       <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-        {delivered ? t(deliveredPriceNote).split("**").map((text, index) => index % 2 ? <strong className="font-bold text-ink" key={index}>{text}</strong> : text) : <T>{"Product price only. Shipping and customization are quoted separately."}</T>}
+        {delivered ? t(commercialCopy.deliveredPriceNote).split("**").map((text, index) => index % 2 ? <strong className="font-bold text-ink" key={index}>{text}</strong> : text) : <T>{commercialCopy.productPriceOnlyNote}</T>}
       </p>
-      {delivered ? <section aria-label={t("Sea delivery estimate")} className="mt-4 rounded-xl border border-eucalyptus/20 bg-cream/60 p-4 text-sm leading-6 text-ink/75">
+      {delivered ? <section aria-label={t(commercialCopy.seaEstimateLabel)} className="mt-4 rounded-xl border border-eucalyptus/20 bg-cream/60 p-4 text-sm leading-6 text-ink/75">
         <p className="font-semibold text-ink"><T>{delivered.market.title}</T></p>
-        <p className="mt-1" aria-live="polite" aria-atomic="true">{selected.label} · <strong className="font-semibold text-ink">{formatCurrency(delivered.low, currency)}–{formatCurrency(delivered.high, currency)} <span className="inline-block"><T>{"each, delivered by sea."}</T></span></strong></p>
-        {currency === "EUR" ? <p><T>{"Based on delivery to Madrid, Spain. Freight varies by destination."}</T></p> : null}
-        <p className="mt-1"><T>{"Includes UV printing, customs clearance, duties and doorstep delivery."}</T></p>
+        <p className="mt-1" aria-live="polite" aria-atomic="true">{selected.label} · <strong className="font-semibold text-ink">{formatCurrency(delivered.low, currency)}–{formatCurrency(delivered.high, currency)} <span className="inline-block"><T>{commercialCopy.seaDeliveredUnitSuffix}</T></span></strong></p>
+        {destinationNote ? <p><T>{destinationNote}</T></p> : null}
+        <p className="mt-1"><T>{commercialCopy.inclusions}</T></p>
         <p><T>{delivered.market.timing}</T></p>
       </section> : null}
       <div data-mobile-inquiry-bar className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white px-4 pt-3 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] md:hidden" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>

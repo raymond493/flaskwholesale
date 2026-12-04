@@ -23,8 +23,9 @@ const tumblerProductCodes = {
     "12oz-egg-shaped-insulated-coffee-mug-with-handle": "CM-12",
     "12oz-slim-insulated-coffee-tumbler-with-slide-lid": "CM-13"
 };
-export function productCode(slug) {
-    return tumblerProductCodes[slug];
+export function productCode(slug, cmsModelCode) {
+    if (typeof slug === "object" && slug) return slug.modelCode || tumblerProductCodes[slug.slug];
+    return cmsModelCode || tumblerProductCodes[slug];
 }
 export function catalogCategory(product) {
     const groups = product.collectionSlugs || [];

@@ -3,9 +3,14 @@ export function optimizedImageUrl(url, width, quality = 80) {
         return url;
     const imageUrl = new URL(url);
     imageUrl.searchParams.set("w", String(width));
-    imageUrl.searchParams.set("q", String(quality));
     imageUrl.searchParams.set("fit", "max");
-    imageUrl.searchParams.set("auto", "format");
+    if (imageUrl.searchParams.get("fm") === "png") {
+        imageUrl.searchParams.delete("q");
+        imageUrl.searchParams.delete("auto");
+    } else {
+        imageUrl.searchParams.set("q", String(quality));
+        imageUrl.searchParams.set("auto", "format");
+    }
     return imageUrl.toString();
 }
 export function sanityImageSrcSet(url, quality = 78) {

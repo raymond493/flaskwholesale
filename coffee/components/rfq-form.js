@@ -19,7 +19,7 @@ const inputClass = "w-full min-w-0 rounded-md border border-black/15 bg-white px
 const contactEmail = "raymond@flaskwholesale.com";
 
 export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false }) {
-  const cmProducts = useMemo(() => products.filter((product) => /^CM-\d+$/i.test(productCode(product.slug || "") || "")), [products]);
+  const cmProducts = useMemo(() => products.filter((product) => /^CM-\d+$/i.test(productCode(product) || "")), [products]);
   const [rowSelection, setRowSelection] = useState(() => initialRfqSelection(defaultProduct, cmProducts));
   const rows = rowSelection.rows;
   const [form, setForm] = useState(emptyForm);
@@ -177,7 +177,7 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
               <Field label="Product"><select value={row.product} onChange={(event) => {
                 const next = rfqRowFromSelection({ productId: event.target.value }, cmProducts);
                 changeRow(index, next ? { ...next, quantity: row.quantity } : { product: "", option: "", color: "" });
-              }} className={inputClass}><option value=""><T>Choose a product</T></option>{cmProducts.map((item) => <option key={item.id} value={item.id}>{productCode(item.slug)} · {item.name}</option>)}</select></Field>
+              }} className={inputClass}><option value=""><T>Choose a product</T></option>{cmProducts.map((item) => <option key={item.id} value={item.id}>{productCode(item)} · {item.name}</option>)}</select></Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Size / lid option"><select value={row.option} onChange={(event) => changeRow(index, { option: event.target.value })} className={inputClass}><option value=""><T>Choose an option</T></option>{row.option && !options.includes(row.option) ? <option value={row.option}>{row.option}</option> : null}{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></Field>
                 <Field label="Quantity"><input type="number" min="1" step="1" value={row.quantity} onChange={(event) => changeRow(index, { quantity: event.target.value })} className={inputClass} /></Field>

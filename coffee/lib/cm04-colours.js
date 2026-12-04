@@ -1,19 +1,18 @@
-import manifest from "./cm04-colour-options.json" with { type: "json" };
-
-export const cm04ColourSlug = manifest.slug;
+export const cm04ColourSlug = "280ml-380ml-double-wall-insulated-coffee-tumbler";
 
 function imageIdentity(value) {
   try { const url = new URL(value, "https://www.flaskwholesale.com"); return url.origin + url.pathname; } catch { return value; }
 }
 
-export function getCM04ColourOption(slug, value, options = manifest.colours) {
+export function getCM04ColourOption(slug, value, options = []) {
   if (slug !== cm04ColourSlug) return undefined;
   return options.find((option) => option.id === value || option.label === value);
 }
 
 export function getCM04ColourFields(product) {
   if (product.slug !== cm04ColourSlug) return {};
-  const colorOptions = manifest.colours.map((option) => ({ ...option }));
+  const colorOptions = (product.colorOptions || []).map((option) => ({ ...option }));
+  if (colorOptions.length !== 12 || colorOptions.some(option => !option.imageUrl?.startsWith("https://cdn.sanity.io/images/"))) throw new Error("CM04 Sanity colour images are not ready");
   const originals = product.galleryImages?.length ? product.galleryImages : product.imageUrl ? [{ imageUrl: product.imageUrl, alt: product.name }] : [];
   const byImage = new Map(colorOptions.flatMap((option) => [option.imageUrl, option.legacyImageUrl].filter(Boolean).map((url) => [imageIdentity(url), option])));
   const galleryImages = originals.map((image) => {
@@ -27,7 +26,7 @@ export function getCM04ColourFields(product) {
       present.add(imageIdentity(option.imageUrl));
     }
   }
-  return { colors: colorOptions.map((option) => option.label), colorOptions, defaultColorId: manifest.defaultColorId, galleryImages };
+  return { colors: colorOptions.map((option) => option.label), colorOptions, defaultColorId: product.defaultColorId || colorOptions[0]?.id, galleryImages };
 }
 
 export function cm04ColourMediaIndex(media, colorId) {
@@ -35,10 +34,10 @@ export function cm04ColourMediaIndex(media, colorId) {
 }
 
 export function initialCM04MediaIndex(slug, media, defaultColorId) {
-  const match = slug === cm04ColourSlug ? cm04ColourMediaIndex(media, defaultColorId || manifest.defaultColorId) : -1;
+  const match = slug === cm04ColourSlug ? cm04ColourMediaIndex(media, defaultColorId) : -1;
   return match >= 0 ? match : 0;
 }
 
-export function cm04SelectedImage(slug, color, fallback, options = manifest.colours) {
+export function cm04SelectedImage(slug, color, fallback, options = []) {
   return getCM04ColourOption(slug, color, options)?.imageUrl || fallback;
 }

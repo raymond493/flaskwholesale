@@ -8,7 +8,7 @@ export function resolveRfqProduct(input,catalog){
   const matches=slug?catalog.filter(p=>p.slug===slug):catalog.filter(p=>p.name===name);
   if(matches.length!==1)return {found:false,productSlug:"",productName:name,model:""};
   const product=matches[0];
-  return {found:true,productSlug:product.slug,productName:product.name,model:productCode(product.slug)||""};
+  return {found:true,productSlug:product.slug,productName:product.name,model:productCode(product)||""};
 }
 
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));

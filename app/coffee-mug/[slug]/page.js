@@ -14,6 +14,9 @@ import { getProductBySlug, getProductOptions, getProductSlugs, getRelatedProduct
 import { catalogCategory, displayProductName, packagingCategories, productCode } from "@/coffee/lib/catalog";
 import { buildCoffeeProductJsonLd } from "@/coffee/lib/product-structured-data";
 import { site } from "@/lib/site";
+import { getProductContent } from "@/lib/product-content";
+import { getProductCommercialContent } from "@/coffee/lib/product-commercial-content";
+const productBenefitIcons = { artwork: Paintbrush, quote: LockKeyhole, delivery: Truck };
 export const dynamic = "force-static";
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }) {
     const { slug } = await params;
     const product = await getProductBySlug(slug);
     return {
-        title: product ? `${productCode(slug) ? `${productCode(slug)} · ` : ""}${product.name}` : "Custom Product",
+        title: product ? `${productCode(product) ? `${productCode(product)} · ` : ""}${product.name}` : "Custom Product",
         description: product?.shortDescription || product?.description,
         alternates: {canonical: `/coffee-mug/${slug}`}
     };
@@ -38,10 +41,11 @@ export default async function ProductPage({ params }) {
     if (!product) {
         notFound();
     }
+    const commercialCopy = getProductCommercialContent(product, await getProductContent());
     const galleryImages = product.galleryImages?.length ? product.galleryImages : [{ imageUrl: product.imageUrl, alt: product.name }];
     const relatedProducts = await getRelatedProducts(product);
     const category = catalogCategory(product);
-    const code = productCode(product.slug);
+    const code = productCode(product);
     const categoryLabel = category === "insulated-tumblers" ? "Coffee Mug" : packagingCategories.find((entry) => entry.slug === category)?.label || "Products";
     const hasSpecificVariants = product.variants.some((variant) => variant.material !== "Food-grade paper or plastic" || variant.wallType !== "Custom");
     const productJsonLd = buildCoffeeProductJsonLd(product, galleryImages, site.origin, code);
@@ -60,19 +64,17 @@ export default async function ProductPage({ params }) {
             <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">
-            <ProductGallery key={product.slug} images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug} defaultColorId={product.defaultColorId}/>
+            <ProductGallery key={product.slug} images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug} defaultColorId={product.defaultColorId} colorOptions={product.colorOptions}/>
             <p className="mt-4 whitespace-pre-line text-sm leading-6 text-ink/75 md:hidden"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="flex min-w-0 flex-col md:col-start-2 md:row-start-2">
-              <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} colorOptions={product.colorOptions} defaultColorId={product.defaultColorId} moq={product.moq}/>
+              <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} fromPriceLabel={product.fromPriceLabel} fromPriceAud={product.fromPriceAud} variants={product.variants} colors={product.colors} colorOptions={product.colorOptions} defaultColorId={product.defaultColorId} moq={product.moq} modelCode={product.modelCode} deliveredPricing={product.deliveredPricing} colourMixingNote={product.colourMixingNote} commercialCopy={commercialCopy}/>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.sample ? <AddSampleButton product={product}/> : null}
               {typeof product.fromPriceAud === "number" ? <Link href="#quote" className="rounded-full bg-eucalyptus px-5 py-3 font-semibold text-white">Request custom quote</Link> : null}
             </div>
             <div className="mt-6 grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-3">
-              <Trust icon={Paintbrush} label="Free artwork check"/>
-              <Trust icon={LockKeyhole} label="Quote before production"/>
-              <Trust icon={Truck} label="Worldwide delivery"/>
+              {commercialCopy.productBenefits.map(benefit => <Trust key={benefit._key || benefit.icon} icon={productBenefitIcons[benefit.icon]} label={benefit.label}/>)}
             </div>
           </div>
         </div>

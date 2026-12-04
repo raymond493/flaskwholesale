@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { recentWorkMediaUrl } from "@/lib/recent-work";
+import { recentWorkMediaUrl } from "@/lib/recent-work-media";
 import { getTumblerProjects } from "@/coffee/lib/tumbler-projects";
 import { T } from "@/coffee/components/tumbler-text";
 
-export function TumblerProjects({ model }) {
-  const projects = getTumblerProjects(model);
+export async function TumblerProjects({ model }) {
+  const projects = await getTumblerProjects(model);
   return <section className="section alt coffee-projects">
     <div className="container">
       <div className="section-head">

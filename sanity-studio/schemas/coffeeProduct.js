@@ -1,6 +1,11 @@
 import { defineType, defineField } from "sanity";
+import {deliveredPricingField,localizedContentField,colourOptionsField} from "./coffeeStorefront";
 const textFields=["description","shortDescription","specificationsText","faqText","detailText"];
 export const coffeeProduct=defineType({name:"coffeeProduct",title:"Coffee Mug",type:"document",fields:[
+  defineField({name:"modelCode",title:"Model / SKU",type:"string"}),
+  defineField({name:"colourMixingNote",title:"MOQ and colour mixing note",type:"text"}),
+  defineField(deliveredPricingField),defineField(localizedContentField),defineField(colourOptionsField),
+  defineField({name:"defaultColorId",title:"Initial selected colour ID",type:"string"}),
   defineField({name:"isActive",title:"Available on website",type:"boolean",initialValue:true,description:"Turn off to take this product offline without deleting its data."}),
   defineField({name:"order",title:"Global display order",type:"number"}),
   defineField({name:"sourceUpdatedAt",title:"Source update date",type:"datetime",readOnly:true,hidden:true}),

@@ -4,21 +4,21 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { notFound } from "next/navigation";
 import { optimizedImageUrl } from "@/coffee/lib/images";
 import { getInsulatedTumblerCustomization } from "@/coffee/lib/products";
-import { getTumblerCustomizationPage, tumblerCustomizationPages } from "@/coffee/lib/tumbler-customization-pages";
+import { getTumblerCustomizationPage, getTumblerCustomizationPages } from "@/lib/product-content";
 export const dynamic = "force-static";
 export const revalidate = 3600;
 export const dynamicParams = false;
-export function generateStaticParams() {
-    return tumblerCustomizationPages.map((page) => ({ option: page.slug }));
+export async function generateStaticParams() {
+    return (await getTumblerCustomizationPages()).map((page) => ({ option: page.slug }));
 }
 export async function generateMetadata({ params }) {
     const { option } = await params;
-    const page = getTumblerCustomizationPage(option);
+    const page = await getTumblerCustomizationPage(option);
     return { title: page ? page.title : "Tumbler Customization", description: page?.description, alternates: {canonical: `/coffee-mug/customization/${option}`} };
 }
 export default async function TumblerCustomizationPage({ params }) {
     const { option } = await params;
-    const page = getTumblerCustomizationPage(option);
+    const page = await getTumblerCustomizationPage(option);
     if (!page)
         notFound();
     const customization = await getInsulatedTumblerCustomization();

@@ -8,7 +8,7 @@ import { displayProductName, productCode } from "@/coffee/lib/catalog";
 import { getBasePriceRangeUsd } from "@/coffee/lib/product-pricing";
 export function ProductCard({ product, priority = false }) {
     const hasPrice = typeof product.fromPriceAud === "number";
-    const code = productCode(product.slug);
+    const code = productCode(product);
     const usdRange = hasPrice ? undefined : getBasePriceRangeUsd(product.fromPriceLabel, product.variants);
     return (<article className="group overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="group block">

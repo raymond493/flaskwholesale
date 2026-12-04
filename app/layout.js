@@ -7,6 +7,7 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/site";
+import { getProductLanguageContent } from "@/lib/product-content";
 
 export const metadata = {
   metadataBase: new URL(site.origin),
@@ -15,6 +16,7 @@ export const metadata = {
   icons: { icon: [{url:"/brand/flaskwholesale-favicon-v1.png",sizes:"32x32",type:"image/png"},{url:"/brand/flaskwholesale-icon-v1.png",sizes:"192x192",type:"image/png"}], apple: [{url:"/brand/flaskwholesale-apple-v1.png",sizes:"180x180",type:"image/png"}] },
 };
 
-export default function RootLayout({ children }) {
-  return <html lang="en"><body><GoogleAnalytics /><SiteLanguageProvider><CurrencyProvider><Header /><main>{children}</main><Footer /></CurrencyProvider></SiteLanguageProvider></body></html>;
+export default async function RootLayout({ children }) {
+  const productContent = await getProductLanguageContent();
+  return <html lang="en"><body><GoogleAnalytics /><SiteLanguageProvider productContent={productContent}><CurrencyProvider><Header /><main>{children}</main><Footer /></CurrencyProvider></SiteLanguageProvider></body></html>;
 }

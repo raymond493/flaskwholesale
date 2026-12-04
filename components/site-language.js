@@ -2,12 +2,10 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Globe } from "lucide-react";
 import { detectLanguage, isSiteLanguage, languageNames } from "@/lib/site-language";
-import productDetailMessages from "@/lib/product-detail-messages.json";
 import { messages } from "@/lib/site-messages";
-const detailMessages = productDetailMessages;
 const storageKey = "flaskwholesale-language";
 const LanguageContext = createContext({ language: "en", choose: (language) => { void language; } });
-export function SiteLanguageProvider({ children }) {
+export function SiteLanguageProvider({ children, productContent = {} }) {
     const [language, setLanguage] = useState("en");
     const manual = useRef(false);
     useEffect(() => {
@@ -47,15 +45,16 @@ export function SiteLanguageProvider({ children }) {
         }
         catch { }
     }
-    return <LanguageContext.Provider value={{ language, choose }}>{children}</LanguageContext.Provider>;
+    return <LanguageContext.Provider value={{ language, choose, productContent }}>{children}</LanguageContext.Provider>;
 }
 export function useSiteLanguage() {
     return useContext(LanguageContext).language;
 }
 export function useSiteTranslation() {
-    const { language } = useContext(LanguageContext);
-    return (value) => language === "en" ? value : (messages[value] ?? detailMessages[value])?.[language === "es" ? 0 : language === "de" ? 1 : 2] ?? value;
+    const { language, productContent } = useContext(LanguageContext);
+    return (value) => language === "en" ? value : (productContent?.productTextTranslations?.[value] ?? messages[value])?.[language === "es" ? 0 : language === "de" ? 1 : 2] ?? value;
 }
+export function useProductContent() { return useContext(LanguageContext).productContent || {}; }
 export function T({ children }) {
     return useSiteTranslation()(children);
 }

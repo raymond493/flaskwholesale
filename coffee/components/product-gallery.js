@@ -7,7 +7,7 @@ import { ResponsiveProductImage } from "./responsive-product-image";
 import { productGalleryMedia } from "@/coffee/lib/product-media";
 import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption, initialCM04MediaIndex } from "@/coffee/lib/cm04-colours";
 import { useInquiryList } from "@/coffee/components/inquiry-list";
-export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, defaultColorId }) {
+export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, defaultColorId, colorOptions = [] }) {
     const media = useMemo(() => productGalleryMedia(images, videoUrls, videoPosterUrl), [images, videoUrls, videoPosterUrl]);
     const [active, setActive] = useState(() => initialCM04MediaIndex(productSlug, media, defaultColorId));
     const [zoomed, setZoomed] = useState(false);
@@ -19,16 +19,16 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
     const current = media[active] || media[0];
     useEffect(() => {
         if (!exactColourGallery || !contextColor) return;
-        const colour = getCM04ColourOption(productSlug, contextColor);
+        const colour = getCM04ColourOption(productSlug, contextColor, colorOptions);
         const match = colour ? cm04ColourMediaIndex(media, colour.id) : -1;
         if (match >= 0) setActive(match);
-    }, [contextColor, exactColourGallery, productSlug, media]);
+    }, [contextColor, exactColourGallery, productSlug, media, colorOptions]);
     useEffect(() => {
         function showColor(event) {
             const detail = event.detail || {};
             if (exactColourGallery) {
                 if (detail.productSlug !== productSlug) return;
-                const colour = getCM04ColourOption(productSlug, detail.colorId);
+                const colour = getCM04ColourOption(productSlug, detail.colorId, colorOptions);
                 const match = colour ? cm04ColourMediaIndex(media, colour.id) : -1;
                 if (match >= 0) setActive(match);
                 return;
@@ -46,7 +46,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
         }
         document.addEventListener("flaskwholesale:product-colour", showColor);
         return () => document.removeEventListener("flaskwholesale:product-colour", showColor);
-    }, [media, productName, productSlug, exactColourGallery]);
+    }, [media, productName, productSlug, exactColourGallery, colorOptions]);
     useEffect(() => {
         if (!zoomed)
             return;
