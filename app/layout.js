@@ -8,6 +8,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { site } from "@/lib/site";
 import { getProductLanguageContent } from "@/lib/product-content";
+import { getInquiryCatalog, isOutdoorLocalPreview } from "@/lib/outdoor-products";
+import { InquiryListProvider } from "@/coffee/components/inquiry-list";
+import { TumblerAttributionCapture } from "@/coffee/components/inquiry-attribution";
+import "./coffee-mug/coffee.css";
 
 export const metadata = {
   metadataBase: new URL(site.origin),
@@ -18,5 +22,6 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const productContent = await getProductLanguageContent();
-  return <html lang="en"><body><GoogleAnalytics /><SiteLanguageProvider productContent={productContent}><CurrencyProvider><Header /><main>{children}</main><Footer /></CurrencyProvider></SiteLanguageProvider></body></html>;
+  const catalog = await getInquiryCatalog();
+  return <html lang="en"><body><GoogleAnalytics /><TumblerAttributionCapture /><SiteLanguageProvider productContent={productContent}><CurrencyProvider><InquiryListProvider availableSlugs={catalog.map(p => p.slug)}><Header />{await isOutdoorLocalPreview() ? <p className="local-preview-banner">LOCAL PREVIEW · Email inquiries are simulated. GA4 is disabled on this host.</p> : null}<main>{children}</main><Footer /></InquiryListProvider></CurrencyProvider></SiteLanguageProvider></body></html>;
 }

@@ -13,14 +13,16 @@ import { captureCurrentTumblerAttribution, currentTumblerAttribution } from "@/c
 import { rfqAttemptAfterResponse, rfqAttemptForSubmission } from "@/coffee/lib/rfq-attempt";
 import { applyExplicitRfqSelection, editRfqSelection, initialRfqSelection, syncRfqConfiguration } from "@/coffee/lib/rfq-form-selection";
 import { trackTumblerFunnelEvent, trackTumblerRfqStartOnce } from "@/coffee/lib/tumbler-funnel-analytics";
+import { leadAnalyticsPayload, trackAnalyticsEvent } from "@/lib/analytics";
 
 const emptyForm = { name: "", email: "", phone: "", company: "", country: "", state: "", postcode: "", message: "" };
 const inputClass = "w-full min-w-0 rounded-md border border-black/15 bg-white px-3 py-3";
 const contactEmail = "raymond@flaskwholesale.com";
 
-export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false }) {
-  const cmProducts = useMemo(() => products.filter((product) => /^CM-\d+$/i.test(productCode(product) || "")), [products]);
-  const [rowSelection, setRowSelection] = useState(() => initialRfqSelection(defaultProduct, cmProducts));
+export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false, category = "tumblers" }) {
+  // Eligibility comes from the server catalog, not a CM-only model prefix.
+  const quoteProducts = useMemo(() => products.filter((product) => product.id && product.slug), [products]);
+  const [rowSelection, setRowSelection] = useState(() => initialRfqSelection(defaultProduct, quoteProducts));
   const rows = rowSelection.rows;
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState("idle");
@@ -33,6 +35,9 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
   const attempt = useRef(null);
   const trackedReferences = useRef(new Set());
   const started = useRef(false);
+  const inquiryId = useRef(null);
+  function submissionId() { return inquiryId.current ||= crypto.randomUUID(); }
+  function eventContext(extra = {}) { return { inquiry_reference: "FW-" + submissionId().toUpperCase(), ...extra }; }
   const nativeValidationQueued = useRef(false);
   const { completeSubmittedItems, productSelection } = useInquiryList();
   const { currency } = useCurrency();
@@ -54,31 +59,31 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
     }
     // Only a page/source change resets rows; ordinary catalog/context renders
     // must not overwrite manual edits or pull an old list into a product page.
-    setRowSelection(initialRfqSelection(defaultProduct, cmProducts, { restoreDraft: restoreInquiryDraft, draftItems }));
+    setRowSelection(initialRfqSelection(defaultProduct, quoteProducts, { restoreDraft: restoreInquiryDraft, draftItems }));
   }, [selectionScope]);
 
   useEffect(() => {
-    setRowSelection((current) => syncRfqConfiguration(current, productSelection, defaultProduct?.slug, cmProducts, status === "sending" || status === "sent" || Boolean(attempt.current)));
-  }, [productSelection, defaultProduct?.slug, cmProducts, status]);
+    setRowSelection((current) => syncRfqConfiguration(current, productSelection, defaultProduct?.slug, quoteProducts, status === "sending" || status === "sent" || Boolean(attempt.current)));
+  }, [productSelection, defaultProduct?.slug, quoteProducts, status]);
 
   useEffect(() => {
     function applySelection(event) {
       const blocked = sending.current || status === "sent" || Boolean(attempt.current);
-      setRowSelection((current) => applyExplicitRfqSelection(current, event.detail || {}, cmProducts, blocked));
+      setRowSelection((current) => applyExplicitRfqSelection(current, event.detail || {}, quoteProducts, blocked));
     }
     document.addEventListener("flaskwholesale:quote-selection", applySelection);
     return () => document.removeEventListener("flaskwholesale:quote-selection", applySelection);
-  }, [cmProducts, status]);
+  }, [quoteProducts, status]);
 
-  const selection = buildTumblerRfqSubmission(form, rows, cmProducts);
+  const selection = buildTumblerRfqSubmission(form, rows, quoteProducts);
   const selectionSummary = selection.ok ? tumblerSelectionSummary(selection.submission.inquiryItems) : [];
-  function trackStart() { trackTumblerRfqStartOnce(started); }
+  function trackStart() { trackTumblerRfqStartOnce(started, undefined, eventContext()); }
   function trackNativeInvalid() {
     // Native required/number validation can emit once for each invalid input.
     // Count the validation attempt once without collecting field contents.
     if (nativeValidationQueued.current) return;
     nativeValidationQueued.current = true;
-    trackTumblerFunnelEvent("rfq_error", { stage: "validation" });
+    trackTumblerFunnelEvent("rfq_error", eventContext({ stage: "validation" }));
     setTimeout(() => { nativeValidationQueued.current = false; }, 0);
   }
   function setRows(update) { trackStart(); setRowSelection((current) => editRfqSelection(current, update)); }
@@ -86,8 +91,8 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
   function changeRow(index, patch) { setRows((current) => current.map((row, item) => item === index ? { ...row, ...patch } : row)); }
 
   function currentSubmission() {
-    const current = buildTumblerRfqSubmission(form, rows, cmProducts);
-    if (!current.ok) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setErrors({ productName: current.error }); return undefined; }
+    const current = buildTumblerRfqSubmission(form, rows, quoteProducts);
+    if (!current.ok) { trackTumblerFunnelEvent("rfq_error", eventContext({ stage: "validation" })); setErrors({ productName: current.error }); return undefined; }
     let attribution;
     try { attribution = currentTumblerAttribution(window.localStorage, window.location.href); } catch {}
     return { ...current.submission, displayCurrency: currency, pageUrl: window.location.origin + window.location.pathname, ...(attribution ? { tumblerAttribution: attribution } : {}) };
@@ -96,9 +101,10 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
   function continueWhatsApp(submission) {
     const current = submission || attempt.current || currentSubmission();
     if (!current) return;
-    const reference = "FW-" + (current.submissionId || crypto.randomUUID()).toUpperCase();
-    const message = buildRfqMessage(current, cmProducts, { reference });
+    const reference = "FW-" + (current.submissionId || submissionId()).toUpperCase();
+    const message = buildRfqMessage(current, quoteProducts, { reference });
     window.open("https://wa.me/8613267102135?text=" + encodeURIComponent(message.text), "_blank", "noopener,noreferrer");
+    trackAnalyticsEvent("whatsapp_click", { method: "whatsapp" });
   }
 
   async function submit(event) {
@@ -108,12 +114,12 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
     if (!submission) return;
     const validation = validateRfq(submission);
     setErrors(validation.errors);
-    if (!validation.ok) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); return; }
+    if (!validation.ok) { trackTumblerFunnelEvent("rfq_error", eventContext({ stage: "validation" })); return; }
     if (!emailReady) { continueWhatsApp(submission); return; }
     sending.current = true;
     setStatus("sending");
     setSendError("");
-    attempt.current = rfqAttemptForSubmission(attempt.current, submission, () => crypto.randomUUID());
+    attempt.current = rfqAttemptForSubmission(attempt.current, submission, submissionId);
     let responseStatus;
     try {
       const response = await fetch("/api/rfq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(attempt.current) });
@@ -123,15 +129,13 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
       if (!response.ok || !data.ok || !data.reference) throw Error(data.error || "Unable to confirm delivery.");
       if (!trackedReferences.current.has(data.reference)) {
         trackedReferences.current.add(data.reference);
-        if (["www.flaskwholesale.com", "flaskwholesale.com"].includes(window.location.hostname)) {
-          window.gtag?.("event", "generate_lead", { method: "inquiry_form", inquiry_reference: data.reference, product_models: data.modelSummary || "Not specified", product_category: "tumblers", currency: attempt.current.displayCurrency });
-        }
+        trackAnalyticsEvent("generate_lead", leadAnalyticsPayload({ reference: data.reference, models: data.modelSummary, category, currency: attempt.current.displayCurrency }));
       }
       setReceipt({ reference: data.reference, modelSummary: data.modelSummary, items: attempt.current.inquiryItems || [], product: attempt.current.productName, quantity: attempt.current.quantity });
       setStatus("sent");
       completeSubmittedItems(attempt.current.inquiryItems || []);
     } catch (error) {
-      trackTumblerFunnelEvent("rfq_error", { stage: responseStatus ? "server" : "network", http_status: responseStatus });
+      trackTumblerFunnelEvent("rfq_error", eventContext({ stage: responseStatus ? "server" : "network", http_status: responseStatus }));
       setStatus("error");
       setSendError(error.message || "Unable to confirm delivery. Your details are preserved.");
     } finally { sending.current = false; }
@@ -139,13 +143,13 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
 
   async function attachArtwork(file) {
     if (!file) { setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: undefined })); return; }
-    if (file.size > 2 * 1024 * 1024) { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." })); return; }
+    if (file.size > 2 * 1024 * 1024) { trackTumblerFunnelEvent("rfq_error", eventContext({ stage: "validation" })); setForm((current) => ({ ...current, artwork: undefined })); setErrors((current) => ({ ...current, artwork: "Artwork must be 2 MB or smaller." })); return; }
     setReadingArtwork(true);
     try {
       const content = await fileToBase64(file);
       setForm((current) => ({ ...current, artwork: { name: file.name.replace(/[^\w .()-]/g, "_"), type: file.type || "application/octet-stream", content } }));
       setErrors((current) => ({ ...current, artwork: undefined }));
-    } catch { trackTumblerFunnelEvent("rfq_error", { stage: "validation" }); setErrors((current) => ({ ...current, artwork: "Could not read artwork. Please select it again." })); }
+    } catch { trackTumblerFunnelEvent("rfq_error", eventContext({ stage: "validation" })); setErrors((current) => ({ ...current, artwork: "Could not read artwork. Please select it again." })); }
     finally { setReadingArtwork(false); }
   }
 
@@ -171,13 +175,13 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
         <div className="space-y-3 border-t border-black/10 p-4">
           <p className="text-sm leading-6 text-slate-600"><T>Each size has its own minimum order. You can mix colours within that size.</T></p>
           {rows.map((row, index) => {
-            const product = cmProducts.find((item) => item.id === row.product);
+            const product = quoteProducts.find((item) => item.id === row.product);
             const options = rfqProductOptions(product);
             return <div key={index} className="space-y-3 rounded-lg border border-black/10 bg-cream p-3">
               <Field label="Product"><select value={row.product} onChange={(event) => {
-                const next = rfqRowFromSelection({ productId: event.target.value }, cmProducts);
+                const next = rfqRowFromSelection({ productId: event.target.value }, quoteProducts);
                 changeRow(index, next ? { ...next, quantity: row.quantity } : { product: "", option: "", color: "" });
-              }} className={inputClass}><option value=""><T>Choose a product</T></option>{cmProducts.map((item) => <option key={item.id} value={item.id}>{productCode(item)} · {item.name}</option>)}</select></Field>
+              }} className={inputClass}><option value=""><T>Choose a product</T></option>{quoteProducts.map((item) => <option key={item.id} value={item.id}>{productCode(item)} · {item.name}</option>)}</select></Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Size / lid option"><select value={row.option} onChange={(event) => changeRow(index, { option: event.target.value })} className={inputClass}><option value=""><T>Choose an option</T></option>{row.option && !options.includes(row.option) ? <option value={row.option}>{row.option}</option> : null}{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></Field>
                 <Field label="Quantity"><input type="number" min="1" step="1" value={row.quantity} onChange={(event) => changeRow(index, { quantity: event.target.value })} className={inputClass} /></Field>
@@ -191,7 +195,7 @@ export function RfqForm({ products, defaultProduct, restoreInquiryDraft = false 
       </details>
       {errors.productName ? <p role="alert" className="mt-2 text-sm text-red-700">{errors.productName}</p> : null}
 
-      <Field label="Message" className="mt-4"><textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={3} placeholder="Logo, colours, delivery requirements or a question about this cup." className={inputClass} /></Field>
+      <Field label="Message" className="mt-4"><textarea name="message" value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={3} placeholder="Logo, colours, delivery requirements or a question about this product." className={inputClass} /></Field>
       <details className="group mt-4 rounded-lg border border-black/15 bg-white"><DisclosureSummary><T>Company & delivery details (optional)</T></DisclosureSummary><div className="grid gap-4 border-t border-black/10 p-4 sm:grid-cols-2">
         <Field label="Company"><input name="company" autoComplete="organization" value={form.company} onChange={(event) => updateField("company", event.target.value)} className={inputClass} /></Field>
         <Field label="State / Province / Region"><input name="state" autoComplete="address-level1" value={form.state} onChange={(event) => updateField("state", event.target.value)} className={inputClass} /></Field>

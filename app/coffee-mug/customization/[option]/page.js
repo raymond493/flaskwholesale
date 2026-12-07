@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { optimizedImageUrl } from "@/coffee/lib/images";
 import { getInsulatedTumblerCustomization } from "@/coffee/lib/products";
 import { getTumblerCustomizationPage, getTumblerCustomizationPages } from "@/lib/product-content";
-export const dynamic = "force-static";
+// Keep automatic production SSG/ISR while allowing guarded local preview.
 export const revalidate = 3600;
 export const dynamicParams = false;
 export async function generateStaticParams() {

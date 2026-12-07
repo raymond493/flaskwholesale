@@ -3,6 +3,7 @@ node_modules/
 .vercel/
 dist/
 .next/
+.next-outdoor-check/
 *.log
 .env
 .env.local

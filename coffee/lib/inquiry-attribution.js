@@ -3,7 +3,9 @@ const retentionMs = 90 * 24 * 60 * 60 * 1000;
 const campaignFields = ["source", "medium", "campaign", "content", "term"];
 const knownSource = (touch) => Boolean(touch?.referrerOrigin || campaignFields.some((key) => touch?.[key]));
 const record = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : undefined;
-const tumblerPath = (path) => path === "/coffee-mug" || path.startsWith("/coffee-mug/");
+// Legacy storage/field names remain readable. Capture website entries as well,
+// so homepage campaign sources survive an SPA move into either catalog.
+const tumblerPath = (path) => path.startsWith("/") && !/^\/(?:api|_next)(?:\/|$)/.test(path);
 
 function safePage(value, origin) {
   if (typeof value !== "string" || value.length > 2000) return undefined;
@@ -94,8 +96,13 @@ export function captureCurrentTumblerAttribution() {
     // document entry was a tumbler page, never a preceding homepage visit.
     const entryName = window.performance?.getEntriesByType?.("navigation")?.[0]?.name;
     const entry = entryName ? new URL(entryName, url.origin) : undefined;
-    const directTumblerEntry = entry?.origin === url.origin && tumblerPath(entry.pathname);
-    const referrer = !capturedDocument && directTumblerEntry ? document.referrer : "";
+    if (!capturedDocument && entry?.origin === url.origin && tumblerPath(entry.pathname)) {
+      // Capture the document's actual entry, even when the first effect runs
+      // after an SPA move. Do not call a later product page a search landing.
+      const first = captureTumblerAttribution(window.localStorage, entry.href, document.referrer);
+      if (first) capturedDocument = true;
+    }
+    const referrer = !capturedDocument ? document.referrer : "";
     const result = captureTumblerAttribution(window.localStorage, url.href, referrer);
     if (result) {
       capturedDocument = true;
@@ -116,5 +123,5 @@ export function currentTumblerAttribution(storage, href, now = Date.now()) {
 export function formatTumblerAttribution(value) {
   if (!value) return "";
   const touch = (label, data) => data ? [label, `Page: ${data.landingPage}`, `Captured: ${data.capturedAt}`, data.referrerOrigin ? `Referrer origin: ${data.referrerOrigin}` : "", ...campaignFields.filter((key) => data[key]).map((key) => `UTM ${key}: ${data[key]}`)].filter(Boolean).join("\n") : "";
-  return ["Tumbler-page attribution (90-day window; not whole-site first touch)", touch("First tumbler landing", value.firstTumblerTouch), touch("Latest known tumbler source", value.lastKnownTumblerTouch), touch("Latest tumbler visit", value.lastTumblerTouch), `Submitted from: ${value.submittedFrom}`].filter(Boolean).join("\n\n");
+  return ["Website inquiry attribution (90-day window; legacy records may begin on a tumbler page)", touch("First recorded landing", value.firstTumblerTouch), touch("Latest known tumbler source / website source", value.lastKnownTumblerTouch), touch("Latest recorded visit", value.lastTumblerTouch), `Submitted from: ${value.submittedFrom}`].filter(Boolean).join("\n\n");
 }

@@ -17,7 +17,8 @@ import { site } from "@/lib/site";
 import { getProductContent } from "@/lib/product-content";
 import { getProductCommercialContent } from "@/coffee/lib/product-commercial-content";
 const productBenefitIcons = { artwork: Paintbrush, quote: LockKeyhole, delivery: Truck };
-export const dynamic = "force-static";
+// Default auto preserves production SSG/ISR and permits request-scoped local
+// preview headers; force-static replaces those headers with an empty store.
 export const revalidate = 3600;
 export const dynamicParams = true;
 const PREBUILT_PRODUCT_LIMIT = 30;

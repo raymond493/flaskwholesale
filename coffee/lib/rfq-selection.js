@@ -9,6 +9,11 @@ function normalizedOption(value) {
   const [option, ...colours] = String(value || "").split(" · ");
   return [cleanVariantName({ name: option, size: option }), ...colours].filter(Boolean).join(" · ");
 }
+function itemOption(item) {
+  const parts=String(item.selectedOption||"").split(" · ");
+  if(item.color&&!parts.slice(1).includes(item.color))parts.push(item.color);
+  return normalizedOption(parts.filter(Boolean).join(" · "));
+}
 
 export function rfqRowFromSelection(selection, products) {
   const product = products.find((item) => item.id === selection.productId || item.slug === selection.productSlug || item.name === selection.productName);
@@ -49,6 +54,7 @@ export function buildTumblerRfqSubmission(form, rows, products) {
       productId: product?.id,
       productSlug: product?.slug,
       productName: product?.name,
+      modelCode: product ? productCode(product) : undefined,
       selectedOption,
       quantity: String(row.quantity ?? "").trim() ? Number(row.quantity) : 1,
       ...(sourceItem ? { sourceItem } : {})
@@ -60,7 +66,7 @@ export function buildTumblerRfqSubmission(form, rows, products) {
   return { ok: true, submission: {
     ...form,
     inquiryItems: items,
-    productName: items.length === 1 ? items[0].productName : items.length ? "Multiple tumbler products" : "General inquiry",
+    productName: items.length === 1 ? items[0].productName : items.length ? "Multiple drinkware products" : "General inquiry",
     productSlug: items.length === 1 ? items[0].productSlug : "",
     quantity: items.length ? String(items.reduce((total, item) => total + item.quantity, 0)) : "",
     generalInquiry: !items.length
@@ -74,7 +80,7 @@ export function remainingInquiryItems(currentItems, submittedItems) {
     const matching = submittedItems.filter((submitted) => {
       const source = submitted.sourceItem;
       return source && source.id === item.id && source.productSlug === item.productSlug &&
-        source.selectedOption === normalizedOption(item.selectedOption) &&
+        source.selectedOption === itemOption(item) &&
         submitted.productSlug === source.productSlug && normalizedOption(submitted.selectedOption) === source.selectedOption;
     });
     if (!matching.length) return [item];
@@ -88,5 +94,5 @@ export function remainingInquiryItems(currentItems, submittedItems) {
 }
 
 export function tumblerSelectionSummary(items) {
-  return items.map((item) => [productCode(item.productSlug), item.selectedOption, `${item.quantity} ${item.quantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · "));
+  return items.map((item) => [productCode(item.productSlug, item.modelCode), item.selectedOption, `${item.quantity} ${item.quantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · "));
 }

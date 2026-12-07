@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CurrencySelector } from "@/coffee/components/currency-provider";
 import { site } from "@/lib/site";
+import { InquiryListButton } from "@/coffee/components/inquiry-list";
 
 const menus = [
   {
@@ -73,8 +74,10 @@ export default function Header() {
       <div className="header-currency"><LanguageSelector /><CurrencySelector /></div>
       <button className="menu-button" aria-label={open ? "Close menu" : "Open menu"} aria-controls="main-menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "×" : "☰"}</button>
       <nav id="main-menu" aria-label="Main navigation" className={`menu ${open ? "is-open" : ""}`}>
+        <div className="mobile-menu-selectors"><LanguageSelector /><CurrencySelector /></div>
         <Link prefetch={false} href="/" onClick={() => setOpen(false)}><T>Home</T></Link>
         <Link prefetch={false} href="/coffee-mug" onClick={() => setOpen(false)}><T>Tumbler</T></Link>
+        <Link prefetch={false} href="/outdoor-drinkware" onClick={() => setOpen(false)}>Outdoor</Link>
         <Link prefetch={false} href="/recent-work" onClick={() => setOpen(false)}><T>Recent Work</T></Link>
         {menus.filter(menu => !["Custom Solutions", "Knowledge Center"].includes(menu.label)).map((menu, index) => <div className={`nav-group ${menu.columns.length > 1 ? "wide" : ""} ${expanded === menu.label ? "is-expanded" : ""}`} key={menu.label}>
           <Link prefetch={false} href={menu.href} onClick={() => setOpen(false)}><T>{menu.label}</T><span className="nav-chevron">⌄</span></Link>
@@ -83,7 +86,7 @@ export default function Header() {
         </div>)}
         <Link prefetch={false} href="/contact-us" onClick={() => setOpen(false)}><T>Contact Us</T></Link>
       </nav>
-      <Link prefetch={false} className="button" href="/contact-us"><T>Get a Quote</T></Link>
+      <span className="coffee-site header-inquiry"><InquiryListButton /></span><Link prefetch={false} className="button" href="/contact-us"><T>Get a Quote</T></Link>
     </div></header>
   </>;
 }

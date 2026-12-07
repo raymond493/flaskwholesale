@@ -101,10 +101,10 @@ assert.deepEqual(remainingInquiryItems(cart, changedSize), cart);
 // Behavioural attribution belongs to the internal email only, never a wa.me URL.
 const attribution = { firstTumblerTouch: { capturedAt: new Date().toISOString(), landingPage: origin + "/coffee-mug", source: "private-campaign", referrerOrigin: "https://search.example" }, submittedFrom: origin + "/coffee-mug/quote" };
 const waMessage = buildRfqMessage({ ...one, tumblerAttribution: attribution }, catalog, { reference: "FW-TEST" });
-for (const internal of ["First tumbler", "private-campaign", "Referrer origin", "Captured:", "Submitted from:", "UTM"]) assert.ok(!waMessage.text.includes(internal));
+for (const internal of ["First recorded", "First tumbler", "private-campaign", "Referrer origin", "Captured:", "Submitted from:", "UTM"]) assert.ok(!waMessage.text.includes(internal));
 assert.ok(waMessage.text.includes("CM-04"));
 assert.ok(waMessage.text.includes("12oz (380ml) · Blue"));
 const internalMail = buildRfqMessage({ ...one, tumblerAttribution: attribution }, catalog, { reference: "FW-TEST", includeAttribution: true });
-assert.ok(internalMail.text.includes("First tumbler landing"));
+assert.ok(internalMail.text.includes("First recorded landing"));
 assert.ok(internalMail.html.includes("private-campaign"));
 console.log("PASS RFQ boundaries: 40 catalog lines, confirmed 400 correction/new UUID, 5xx/network immutable retry, Ask preserves unrelated cart, submitted-source quantity cleanup, internal-only attribution. Mock transport only.");

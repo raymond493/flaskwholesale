@@ -90,12 +90,12 @@ export function InquiryListProvider({ children, availableSlugs }) {
     function requestQuote() {
         window.localStorage.setItem(inquiryDraftStorageKey, JSON.stringify(items));
         setOpen(false);
-        router.push("/coffee-mug/quote?source=inquiry-list");
+        router.push((window.location.pathname.startsWith("/outdoor-drinkware") ? "/outdoor-drinkware" : "/coffee-mug") + "/quote?source=inquiry-list");
     }
     const value = useMemo(() => ({ items, addItem, updateQuantity, removeItem, clearItems, completeSubmittedItems, productSelection, updateProductSelection, openList: () => setOpen(true) }), [addItem, clearItems, completeSubmittedItems, items, removeItem, updateQuantity, productSelection, updateProductSelection]);
     return (<InquiryListContext.Provider value={value}>
       {children}
-      {open ? (<InquiryDrawer items={items} onClose={() => setOpen(false)} onUpdateQuantity={updateQuantity} onRemove={removeItem} onRequestQuote={requestQuote}/>) : null}
+      {open ? (<div className="coffee-site"><InquiryDrawer items={items} onClose={() => setOpen(false)} onUpdateQuantity={updateQuantity} onRemove={removeItem} onRequestQuote={requestQuote}/></div>) : null}
     </InquiryListContext.Provider>);
 }
 export function useInquiryList() {
@@ -108,7 +108,7 @@ export function InquiryListButton() {
     const { items, openList } = useInquiryList();
     return (<button type="button" onClick={openList} aria-label={`Open bulk inquiry list with ${items.length} items`} title="Bulk inquiry list" className="relative inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md text-slate-700 transition hover:bg-slate-100 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 lg:w-auto lg:px-3">
       <ClipboardList size={22}/>
-      <span className="hidden text-sm font-semibold lg:inline">Inquiry List</span>
+      <span className="inquiry-label hidden text-sm font-semibold lg:inline">Inquiry List</span>
       {items.length ? (<span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-800 px-1.5 py-0.5 text-[10px] font-bold leading-4 text-white shadow-sm">
           {items.length}
         </span>) : null}
@@ -183,7 +183,7 @@ function InquiryRow({ item, onUpdateQuantity, onRemove }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="line-clamp-2 font-serif text-xl leading-snug text-slate-950 sm:text-2xl">
-              {[productCode(item.productSlug), item.productName].filter(Boolean).join(" ")}
+              {[productCode(item.productSlug, item.modelCode), item.productName].filter(Boolean).join(" ")}
             </h3>
             <p className="mt-2 text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Wholesale item</p>
             <p className="mt-4 text-sm font-bold uppercase text-[#2d6233]">Option: {item.selectedOption}</p>

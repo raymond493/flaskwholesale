@@ -3,5 +3,6 @@ import { product } from "./product";
 import { sitePage } from "./sitePage";
 import { coffeeProduct, coffeeCustomization } from "./coffeeProduct";
 import { coffeeStorefront } from "./coffeeStorefront";
+import { outdoorProduct } from "./outdoorProduct";
 
-export const schemaTypes = [category, product, sitePage, coffeeProduct, coffeeCustomization, coffeeStorefront];
+export const schemaTypes = [category, product, sitePage, coffeeProduct, coffeeCustomization, coffeeStorefront, outdoorProduct];
