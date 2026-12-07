@@ -11,7 +11,9 @@ export const metadata = canonicalMetadata("/");
 export const revalidate = 86400;
 
 export default async function Home() {
-  const [products, categoryCards] = await Promise.all([getProducts(), getCategoryCards("core")]);
+  const [products, categoryCards, featuredCards] = await Promise.all([getProducts(), getCategoryCards("core"), getCategoryCards("home-featured")]);
+  const featuredHrefs = new Set(featuredCards.map((item) => item.href));
+  const otherCategoryCards = categoryCards.filter((item) => !featuredHrefs.has(item.href));
   const latestProducts = sortProductsForDisplay(products);
   const hero = [products[2], products[48], products[87]];
   return <>
@@ -22,7 +24,7 @@ export default async function Home() {
     </div></div></section>
     <RecentWorkBar />
     <div className="statbar"><div className="container stats"><div className="stat"><strong>50 pcs</strong><span>Logo MOQ from</span></div><div className="stat"><strong>100+</strong><span>Drinkware styles</span></div><div className="stat"><strong>3–7 days</strong><span>Typical sampling</span></div><div className="stat"><strong>30+ markets</strong><span>Global delivery experience</span></div></div></div>
-    <section className="section"><div className="container"><div className="section-head"><div><span className="eyebrow">Product range</span><h2>Stainless steel drinkware.</h2></div><p>Precision-manufactured for durability, thermal performance and scalable production—supporting private-label brands, promotional programmes and global distribution.</p></div><CategoryGrid items={categoryCards} /></div></section>
+    <section className="section"><div className="container"><div className="section-head"><div><span className="eyebrow">Product range</span><h2>Stainless steel drinkware.</h2></div><p>Precision-manufactured for durability, thermal performance and scalable production—supporting private-label brands, promotional programmes and global distribution.</p></div><CategoryGrid items={featuredCards} featured /><CategoryGrid items={otherCategoryCards} /></div></section>
     <section className="section alt"><div className="container"><div className="section-head"><div><span className="eyebrow">Latest styles</span><h2>Ready for private label.</h2></div><Link className="button secondary" href="/products">View all 100 products</Link></div><ProductGrid products={latestProducts.slice(0,8)} /></div></section>
     <RecentWorkPreview />
     <section className="section"><div className="container"><div className="split"><div className="split-image"><Image src={products[10].image} alt={products[10].title} width={900} height={900} /></div><div><span className="eyebrow">Custom solutions</span><h2>Build the right product at the right stage.</h2><p>Move from a test order to a complete private-label collection without overcommitting inventory.</p><ul className="checklist"><li>Logo customization from 50 pieces on selected stock styles</li><li>Stock and Pantone-matched colour programs</li><li>Retail boxes, labels, barcodes and gift packaging</li><li>Private mould development for exclusive projects</li><li>Sampling, inspection and global delivery support</li></ul><Link className="button" href="/custom-solutions">Explore customization</Link></div></div></div></section>
