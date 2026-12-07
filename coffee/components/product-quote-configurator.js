@@ -15,7 +15,7 @@ import { cm04ColourSlug, cm04SelectedImage, getCM04ColourOption } from "@/coffee
 import { colourImageCache } from "@/coffee/lib/colour-image-cache";
 import { commercialMarketNote } from "@/coffee/lib/product-commercial-content";
 
-export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy }) {
+export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy, purchaseContext, onColorChange, getColorImage }) {
     const t = useSiteTranslation();
     const { addItem, updateProductSelection } = useInquiryList();
     const { rates, currency, formatAudAmount, formatUsdAmount } = useCurrency();
@@ -37,13 +37,14 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     const [selectedColor, setSelectedColor] = useState(() => getCM04ColourOption(productSlug, defaultColorId, cm04Options)?.label || availableColors[0] || "");
     function chooseColor(color) {
         setSelectedColor(color);
+        onColorChange?.(color);
         const option = getCM04ColourOption(productSlug, color, cm04Options);
         document.dispatchEvent(new CustomEvent("flaskwholesale:product-colour", { detail: { productName, color, ...(option ? { productSlug, colorId: option.id } : {}) } }));
     }
     const selected = options.find((option) => option.id === selectedId) || options[0];
     const model = productCode(productSlug, modelCode);
-    const delivered = getTumblerDeliveryEstimate(model, { name: selected?.label, size: selected?.size }, currency, deliveredPricing);
-    const destinationNote = commercialMarketNote(commercialCopy, currency);
+    const delivered = purchaseContext?.kind === "outdoor" ? null : getTumblerDeliveryEstimate(model, { name: selected?.label, size: selected?.size }, currency, deliveredPricing);
+    const destinationNote = delivered ? commercialMarketNote(commercialCopy, currency) : null;
     const displayedMinimum = model ? selected?.minimumOrder : moq;
     const [quantity, setQuantity] = useState("1");
     const validQuantity = () => /^\d+$/.test(quantity) && Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1;
@@ -68,7 +69,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         document.dispatchEvent(new CustomEvent("flaskwholesale:quote-selection", {
             detail: { productId, productSlug, productName, selectedOption: selected.originalName, quantity: String(validQuantity()), color: selectedColor }
         }));
-        trackTumblerFunnelEvent("ask_about_product", { product_model: productSlug });
+        trackTumblerFunnelEvent("ask_about_product", { product_model: purchaseContext?.kind === "outdoor" ? modelCode : productSlug });
         const form = document.getElementById("rfq-form");
         form?.scrollIntoView({ behavior: "smooth", block: "start" });
         form?.querySelector('input[autocomplete="name"]')?.focus({ preventScroll: true });
@@ -77,25 +78,27 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         if (!selected)
             return;
         addItem({
-            id: `${productSlug}::${selected.id}::${selectedColor}`,
+            id: purchaseContext?.kind === "outdoor" ? `${productId}:${options.indexOf(selected)}:${selectedColor}` : `${productSlug}::${selected.id}::${selectedColor}`,
             productId,
             productSlug,
             productName,
-            imageUrl: cm04SelectedImage(productSlug, selectedColor, imageUrl, cm04Options),
-            selectedOption: [selected.label, selectedColor].filter(Boolean).join(" · "),
+            imageUrl: getColorImage?.(selectedColor) || cm04SelectedImage(productSlug, selectedColor, imageUrl, cm04Options),
+            selectedOption: [purchaseContext?.kind === "outdoor" ? selected.originalName : selected.label, selectedColor].filter(Boolean).join(" · "),
             unitPriceUsd: selected.priceUsd,
             unitPriceLabel: selected.priceUsd ? `Unit price ${formatUsd(selected.priceUsd)} / pc` : fromPriceLabel || "Price on request",
             quantity: validQuantity(),
-            moq: selected.moq
+            moq: purchaseContext?.kind === "outdoor" ? selected.minimumOrder : selected.moq,
+            ...(purchaseContext?.kind === "outdoor" ? {modelCode,color:selectedColor} : {})
         });
     }
     return (<div id="product-options" className="scroll-mt-20 md:border-t md:border-slate-200 md:pt-6">
       {hasPrice ? <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-400"><T>{"Unit price"}</T></span>
         <span className="text-3xl font-bold tracking-tight text-slate-950">{displayPrice}</span>
-        <span className="text-sm text-slate-500">{currency}<T>{"· Wholesale base price"}</T></span>
+        <span className="text-sm text-slate-500">{currency}<T>{purchaseContext?.unitPriceLabel || "· Wholesale base price"}</T></span>
       </div> : <p className="text-2xl font-bold text-slate-950"><T>{"Price on request"}</T></p>}
       {displayedMinimum > 0 ? <p className="mt-2 text-sm text-slate-500"><T>{"Minimum order:"}</T>{" "}{displayedMinimum.toLocaleString("en-US")}{" "}<T>{"units"}</T></p> : null}
+      {!(displayedMinimum > 0) && purchaseContext?.minimumOrderNote ? <p className="mt-2 text-sm text-slate-500">{purchaseContext.minimumOrderNote}</p> : null}
 
       {options.length ? (<fieldset className="mt-7">
           <legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Size / style"}</T></legend>
@@ -134,9 +137,9 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         <button type="button" onClick={addToInquiry} className="inline-flex h-12 min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-6 font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:flex-1"><T>{"Add to inquiry"}</T><ClipboardPlus size={18}/>
         </button>
       </div>
-      {model ? <button type="button" onClick={askAboutProduct} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-eucalyptus/30 bg-white px-4 py-2.5 text-sm font-semibold text-eucalyptus transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eucalyptus focus-visible:ring-offset-2"><T>{"Ask about this cup"}</T></button> : null}
+      {model ? <button type="button" onClick={askAboutProduct} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-eucalyptus/30 bg-white px-4 py-2.5 text-sm font-semibold text-eucalyptus transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eucalyptus focus-visible:ring-offset-2"><T>{purchaseContext?.askLabel || "Ask about this cup"}</T></button> : null}
       <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-        {delivered ? t(commercialCopy.deliveredPriceNote).split("**").map((text, index) => index % 2 ? <strong className="font-bold text-ink" key={index}>{text}</strong> : text) : <T>{commercialCopy.productPriceOnlyNote}</T>}
+        {delivered ? t(commercialCopy.deliveredPriceNote).split("**").map((text, index) => index % 2 ? <strong className="font-bold text-ink" key={index}>{text}</strong> : text) : <T>{purchaseContext?.priceNote || commercialCopy.productPriceOnlyNote}</T>}
       </p>
       {delivered ? <section aria-label={t(commercialCopy.seaEstimateLabel)} className="mt-4 rounded-xl border border-eucalyptus/20 bg-cream/60 p-4 text-sm leading-6 text-ink/75">
         <p className="font-semibold text-ink"><T>{delivered.market.title}</T></p>

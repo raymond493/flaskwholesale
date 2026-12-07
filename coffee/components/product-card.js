@@ -11,13 +11,13 @@ export function ProductCard({ product, priority = false }) {
     const hasPrice = typeof product.fromPriceAud === "number";
     const code = productCode(product);
     const usdRange = hasPrice ? undefined : getBasePriceRangeUsd(product.fromPriceLabel, product.variants);
-    return (<article className="group overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    return (<article className="group flex h-full flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="group block">
         <div className="relative aspect-square overflow-hidden bg-[#f7f7f7]">
           <ResponsiveProductImage src={product.imageUrl} alt={product.name} priority={priority} sizes="(min-width: 1280px) 300px, (min-width: 768px) 30vw, calc(50vw - 20px)" className="object-contain p-0 sm:p-3 transition duration-300 group-hover:scale-105"/>
         </div>
       </Link>
-      <div className="space-y-3 p-3 md:p-4">
+      <div className="flex flex-1 flex-col gap-3 p-3 md:p-4">
         <div className="flex flex-wrap gap-1.5">
           {[...new Set(product.variants.map((variant) => variant.size))].filter((size) => size && size !== "Custom").slice(0, 3).map((tag) => (<span key={tag} className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold leading-none text-emerald-700">
               {tag}
@@ -43,8 +43,8 @@ export function ProductCard({ product, priority = false }) {
 
         <TumblerLogoLinks product={product} compact />
 
-        <div className="grid gap-2 pt-1">
-          {product.sample ? (<AddSampleButton product={product}/>) : (<Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
+          {product.sample ? (<AddSampleButton product={product}/>) : (<Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700">
               <ShoppingBag size={15}/>
               View Details
             </Link>)}

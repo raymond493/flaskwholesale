@@ -8,7 +8,8 @@ import { ColourProductImage } from "./colour-product-image";
 import { productGalleryMedia } from "@/coffee/lib/product-media";
 import { cm04ColourMediaIndex, cm04ColourSlug, getCM04ColourOption } from "@/coffee/lib/cm04-colours";
 import { colourImageCache } from "@/coffee/lib/colour-image-cache";
-export function ProductGallery({ images, videoUrls = [], videoPosterUrl, productName, productSlug, colorOptions = [] }) {
+const emptyMediaOptions = [];
+export function ProductGallery({ images, videoUrls = emptyMediaOptions, videoPosterUrl, productName, productSlug, colorOptions = emptyMediaOptions, selectedImageUrl, imageSelectionKey, controlledColourSelection = false }) {
     const media = useMemo(() => productGalleryMedia(images, videoUrls, videoPosterUrl), [images, videoUrls, videoPosterUrl]);
     const [active, setActive] = useState(0);
     const [zoomed, setZoomed] = useState(false);
@@ -17,6 +18,7 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
     const heroContainer = useRef(null);
     const backgroundWarm = useRef(null);
     const warmingStarted = useRef(false);
+    const viewer = useRef(null);
     const exactColourGallery = productSlug === cm04ColourSlug;
     const current = media[active] || media[0];
     const colourPreviews = useMemo(() => media.filter(entry => entry.type === "image" && entry.image.colorId && entry.image.previewImageUrl).map(entry => entry.image), [media]);
@@ -47,7 +49,14 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
     }, [active, exactColourGallery, colourPreviews]);
     useEffect(() => () => backgroundWarm.current?.cancel(), []);
     useEffect(() => {
+        if (!selectedImageUrl) return;
+        const source = selectedImageUrl.split("?")[0];
+        const index = media.findIndex(entry => entry.type === "image" && entry.image.imageUrl?.split("?")[0] === source);
+        if (index >= 0) setActive(index);
+    }, [selectedImageUrl, imageSelectionKey, media]);
+    useEffect(() => {
         function showColor(event) {
+            if (controlledColourSelection) return;
             const detail = event.detail || {};
             if (exactColourGallery) {
                 if (detail.productSlug !== productSlug) return;
@@ -69,18 +78,37 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
         }
         document.addEventListener("flaskwholesale:product-colour", showColor);
         return () => document.removeEventListener("flaskwholesale:product-colour", showColor);
-    }, [media, productName, productSlug, exactColourGallery, colorOptions]);
+    }, [media, productName, productSlug, exactColourGallery, colorOptions, controlledColourSelection]);
     useEffect(() => {
         if (!zoomed)
             return;
         const previousOverflow = document.body.style.overflow;
+        const opener = document.activeElement;
         document.body.style.overflow = "hidden";
-        const close = (event) => event.key === "Escape" && setZoomed(false);
-        window.addEventListener("keydown", close);
-        return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", close); };
-    }, [zoomed]);
+        viewer.current?.querySelector('button[aria-label="Close image viewer"]')?.focus();
+        const keydown = (event) => {
+            if (event.key === "Escape") setZoomed(false);
+            if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
+                event.preventDefault();
+                moveImage(event.key === "ArrowLeft" ? -1 : 1);
+            }
+            if (event.key === "Tab") {
+                const buttons = [...(viewer.current?.querySelectorAll("button") || [])];
+                const first = buttons[0], last = buttons.at(-1);
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+            }
+        };
+        window.addEventListener("keydown", keydown);
+        return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", keydown); opener?.focus?.({preventScroll:true}); };
+    }, [zoomed, media]);
     function move(offset) {
         setActive((index) => (index + offset + media.length) % media.length);
+    }
+    function moveImage(offset) {
+        const imageIndexes = media.flatMap((entry, index) => entry.type === "image" ? [index] : []);
+        if (!imageIndexes.length) return;
+        setActive(index => imageIndexes[(Math.max(0, imageIndexes.indexOf(index)) + offset + imageIndexes.length) % imageIndexes.length]);
     }
     return (<div className="min-w-0 w-full">
       <div ref={heroContainer} className="group relative aspect-square w-full touch-pan-y overflow-hidden rounded-lg bg-[#f7f7f7]" onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; swiped.current = false; }} onTouchEnd={(event) => {
@@ -124,16 +152,16 @@ export function ProductGallery({ images, videoUrls = [], videoPosterUrl, product
         </div>) : null}
       {media.length > 1 ? <p className="mt-1 text-center text-xs text-slate-500 sm:hidden" aria-live="polite">{active + 1} / {media.length} · Swipe to explore</p> : null}
 
-      {zoomed && current?.type === "image" ? (<div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Product image viewer">
+      {zoomed && current?.type === "image" ? (<div ref={viewer} className="product-image-viewer fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Product image viewer" onClick={event => { if (event.target === event.currentTarget) setZoomed(false); }}>
           <button type="button" onClick={() => setZoomed(false)} className="absolute right-4 top-4 z-20 rounded-full bg-white p-3 text-slate-950" aria-label="Close image viewer"><X size={24}/></button>
-          <div className="relative h-[88vh] w-[92vw]">
+          <div className="product-image-viewer-frame relative">
             {exactColourGallery && current.image.colorId && current.image.previewImageUrl
               ? <ColourProductImage image={{ ...current.image, previewImageUrl: optimizedImageUrl(current.image.imageUrl, 1800, 88) }} fallbackImage={current.image} productName={productName} zoom/>
               : <Image src={optimizedImageUrl(current.image.imageUrl, 1800, 88)} alt={current.image.alt || productName} fill unoptimized sizes="92vw" className="object-contain" priority/>}
           </div>
           {media.length > 1 ? (<>
-              <GalleryArrow label="Previous media" side="left" onClick={() => move(-1)} fixed><ChevronLeft size={26}/></GalleryArrow>
-              <GalleryArrow label="Next media" side="right" onClick={() => move(1)} fixed><ChevronRight size={26}/></GalleryArrow>
+              <GalleryArrow label="Previous media" side="left" onClick={() => moveImage(-1)} fixed><ChevronLeft size={26}/></GalleryArrow>
+              <GalleryArrow label="Next media" side="right" onClick={() => moveImage(1)} fixed><ChevronRight size={26}/></GalleryArrow>
             </>) : null}
         </div>) : null}
     </div>);

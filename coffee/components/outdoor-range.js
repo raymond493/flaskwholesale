@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useInquiryList } from "./inquiry-list";
 import { useCurrency } from "./currency-provider";
 import { RfqForm } from "./rfq-form";
 import { ProductGallery } from "./product-gallery";
-import { trackTumblerFunnelEvent } from "../lib/tumbler-funnel-analytics";
+import { ProductDetailTabs } from "./product-detail-tabs";
+import { ProductQuoteConfigurator } from "./product-quote-configurator";
 
 export function OutdoorRange({ products }) {
   const [filter, setFilter] = useState("all");
@@ -21,19 +21,51 @@ export function OutdoorRange({ products }) {
   </>;
 }
 function OutdoorCard({ product }) {
-  return <article className="outdoor-card"><Link href={`/outdoor-drinkware/${product.slug}`} className="outdoor-card-image"><img src={product.imageUrl} alt={`${product.modelCode} ${product.name}`} loading="lazy"/></Link><div className="outdoor-card-body"><p className="outdoor-model">{product.modelCode} <span>{/tumbler/i.test(product.name)?"TRAVEL TUMBLER":"OUTDOOR BOTTLE"}</span></p><h3><Link href={`/outdoor-drinkware/${product.slug}`}>{product.name}</Link></h3><OutdoorConfiguration product={product}/><Link className="outdoor-details" href={`/outdoor-drinkware/${product.slug}`}>Details & specifications <span aria-hidden="true">↗</span></Link></div></article>;
+  const { formatUsdAmount } = useCurrency();
+  const prices = product.variants.map(v => v.priceUsd).filter(value => typeof value === "number");
+  const capacities = [...new Set(product.variants.map(v => v.size || v.name).filter(Boolean))];
+  const href = `/outdoor-drinkware/${product.slug}`;
+  return <article className="outdoor-card">
+    <Link href={href} prefetch={false} className="outdoor-card-image"><img src={product.imageUrl} alt={`${product.modelCode} ${product.name}`} loading="lazy"/></Link>
+    <div className="outdoor-card-body">
+      <p className="outdoor-model">{product.modelCode}</p>
+      <h3><Link href={href} prefetch={false}>{product.name}</Link></h3>
+      <div className="outdoor-card-capacities">{capacities.map(capacity => <span key={capacity}>{capacity}</span>)}</div>
+      <p className="outdoor-card-price">{prices.length ? <><strong>{formatUsdAmount(Math.min(...prices))}{Math.max(...prices) !== Math.min(...prices) ? ` – ${formatUsdAmount(Math.max(...prices))}` : ""}</strong> <small>/ unit</small></> : "Price on request"}</p>
+      <p className="outdoor-card-note">Product only · {product.colors.length} colours</p>
+      <Link className="outdoor-details" href={href} prefetch={false}>View Details <span aria-hidden="true">↗</span></Link>
+    </div>
+  </article>;
 }
+
 export function OutdoorProduct({ product, products }) {
-  return <><div className="outdoor-detail-grid" data-outdoor-model={product.modelCode}><div><ProductGallery images={product.galleryImages?.length?product.galleryImages:[{imageUrl:product.imageUrl,alt:product.name}]} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug}/></div><div><p className="outdoor-eyebrow">{product.modelCode} · OUTDOOR DRINKWARE</p><h1>{product.name}</h1><p className="outdoor-description">{product.description}</p><OutdoorConfiguration product={product}/><ul className="outdoor-features">{product.features.map(f=><li key={f}>{f}</li>)}</ul></div></div><section className="outdoor-specs"><h2>Product details</h2><p>{product.detailText}</p><dl>{(product.specificationsText||"").split(/\n\s*\n/).filter(Boolean).map((part,i)=>{const [label,...value]=part.split("\n");return <div key={i}><dt>{label}</dt><dd>{value.join(" ")}</dd></div>;})}</dl><h2>Questions about this model</h2><p className="outdoor-faq">{product.faqText}</p></section><section id="quote" className="outdoor-quote"><RfqForm products={products} defaultProduct={product} category="outdoor"/></section></>;
-}
-function OutdoorConfiguration({ product }) {
-  const [index,setIndex]=useState(0),[color,setColor]=useState(""),[quantity,setQuantity]=useState("1");
-  const { addItem, updateProductSelection }=useInquiryList();const { formatUsdAmount }=useCurrency();
-  const variant=product.variants[index];const valid=/^\d+$/.test(quantity)&&Number.isSafeInteger(Number(quantity))&&Number(quantity)>0;
-  const selectedColor=product.colorOptions?.find(c=>c.label===color);const imageUrl=selectedColor?.imageUrl||product.imageUrl;
-  const selection={productId:product.id,productSlug:product.slug,productName:product.name,selectedOption:variant?.name||variant?.size||"",color,quantity:valid?Number(quantity):1};
-  function chooseColor(next){setColor(next);document.dispatchEvent(new CustomEvent("flaskwholesale:product-colour",{detail:{productName:product.name,color:next}}));}
-  function ask(){if(!valid)return;updateProductSelection(selection);document.dispatchEvent(new CustomEvent("flaskwholesale:quote-selection",{detail:selection}));trackTumblerFunnelEvent("ask_about_product",{product_model:product.modelCode});const form=document.getElementById("rfq-form");form?.scrollIntoView({behavior:"smooth"});form?.querySelector('input[name="name"]')?.focus({preventScroll:true});}
-  function add(){if(!valid)return;addItem({...selection,id:`${product.id}:${index}:${color}`,modelCode:product.modelCode,selectedOption:[selection.selectedOption,color].filter(Boolean).join(" · "),imageUrl,unitPriceUsd:variant?.priceUsd});}
-  return <div className="outdoor-configuration"><div className="outdoor-price">{typeof variant?.priceUsd==="number"?formatUsdAmount(variant.priceUsd):"Price on request"}<span> / unit · product only</span></div><p className="outdoor-price-note">Shipping & customization quoted separately.</p><label>Capacity / lid option<select aria-label={`${product.modelCode} capacity`} value={index} onChange={e=>setIndex(Number(e.target.value))}>{product.variants.map((v,i)=><option value={i} key={i}>{v.size||v.name}</option>)}</select></label><label>Colour<select aria-label={`${product.modelCode} colour`} value={color} onChange={e=>chooseColor(e.target.value)}><option value="">Confirm colour with quote</option>{product.colors.map(c=><option value={c} key={c}>{c}</option>)}</select></label>{selectedColor?.imageUrl?<img className="outdoor-selected-colour" src={selectedColor.imageUrl} alt={`${color} ${product.modelCode}`}/>:null}<div className="outdoor-order-row"><label>Quantity to quote<input aria-label={`${product.modelCode} quantity`} type="number" min="1" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label><button className="button" type="button" disabled={!valid} onClick={add}>+ Inquiry List</button></div><p className="outdoor-moq">{(variant?.moq||product.moq)>0?`Minimum order: ${variant?.moq||product.moq} units` : "Minimum order confirmed with your quote."}</p><button type="button" className="outdoor-ask" disabled={!valid} onClick={ask}>Ask about {product.modelCode} →</button></div>;
+  const [colourSelection, setColourSelection] = useState(null);
+  const selectedColor = colourSelection?.color || "";
+  const colorImage = color => product.colorOptions?.find(option => option.label === color)?.imageUrl;
+  const galleryImages = useMemo(() => {
+    const images = [...(product.galleryImages || [])];
+    const contains = url => images.some(image => image.imageUrl?.split("?")[0] === url?.split("?")[0]);
+    if (!contains(product.imageUrl)) images.unshift({ imageUrl: product.imageUrl, alt: product.name });
+    for (const option of product.colorOptions || []) {
+      if (option.imageUrl && !contains(option.imageUrl)) images.push({ imageUrl: option.imageUrl, alt: `${option.label} ${product.modelCode} ${product.name}` });
+    }
+    return images;
+  }, [product]);
+  const selectedImage = selectedColor ? colorImage(selectedColor) || product.imageUrl : undefined;
+  return <>
+    <div className="outdoor-detail-grid" data-outdoor-model={product.modelCode}>
+      <header className="outdoor-product-heading"><p className="outdoor-eyebrow">{product.modelCode} · OUTDOOR DRINKWARE</p><h1>{product.name}</h1></header>
+      <div className="outdoor-gallery">
+        <ProductGallery key={product.slug} images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug} selectedImageUrl={selectedImage} imageSelectionKey={colourSelection?.revision} controlledColourSelection/>
+        {selectedColor && !colorImage(selectedColor) ? <p className="outdoor-colour-photo-note">An individual photo is not available for {selectedColor}. The product overview is shown.</p> : null}
+      </div>
+      <div className="outdoor-product-options">
+        <p className="outdoor-description">{product.description}</p>
+        <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} variants={product.variants} colors={product.colors} colorOptions={product.colorOptions} moq={product.moq} modelCode={product.modelCode} onColorChange={color => setColourSelection(previous => ({color,revision:(previous?.revision || 0)+1}))} getColorImage={color => colorImage(color) || product.imageUrl} purchaseContext={{kind:"outdoor",unitPriceLabel:"· Product only",priceNote:"Shipping & customization quoted separately.",minimumOrderNote:"Minimum order confirmed with your quote.",askLabel:/tumbler/i.test(product.name)?"Ask about this tumbler":"Ask about this bottle"}}/>
+        <ul className="outdoor-features">{product.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+      </div>
+    </div>
+    <div className="outdoor-product-tabs"><ProductDetailTabs specificationsText={product.specificationsText} faqText={product.faqText} detailText={product.detailText}/></div>
+    <section id="quote" className="outdoor-quote"><RfqForm products={products} defaultProduct={product} category="outdoor"/></section>
+  </>;
 }
