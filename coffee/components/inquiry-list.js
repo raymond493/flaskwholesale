@@ -175,29 +175,29 @@ function InquiryRow({ item, onUpdateQuantity, onRemove }) {
     useEffect(() => setQuantityDraft(String(item.quantity)), [item.quantity]);
     const commitQuantity = () => { const n = /^\d+$/.test(quantityDraft) && Number.isSafeInteger(Number(quantityDraft)) && Number(quantityDraft) > 0 ? Number(quantityDraft) : 1; setQuantityDraft(String(n)); onUpdateQuantity(item.id, n); };
     const { formatUsdAmount } = useCurrency();
-    return (<article className="grid grid-cols-[92px_1fr] gap-4 py-6 first:pt-0 sm:grid-cols-[120px_1fr] sm:gap-6">
+    return (<article className="grid grid-cols-[92px_minmax(0,1fr)] gap-4 py-6 first:pt-0 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6">
       <div className="relative aspect-square overflow-hidden rounded-md bg-slate-50">
         <ResponsiveProductImage src={item.imageUrl} alt="" sizes="120px" className="object-contain"/>
       </div>
       <div className="min-w-0">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="line-clamp-2 font-serif text-xl leading-snug text-slate-950 sm:text-2xl">
+            <h3 className="break-words font-serif text-xl leading-snug text-slate-950 sm:line-clamp-2 sm:text-2xl">
               {[productCode(item.productSlug, item.modelCode), item.productName].filter(Boolean).join(" ")}
             </h3>
             <p className="mt-2 text-xs font-bold uppercase tracking-[0.08em] text-stone-500">Wholesale item</p>
-            <p className="mt-4 text-sm font-bold uppercase text-[#2d6233]">Option: {item.selectedOption}</p>
+            <p className="mt-4 break-words text-sm font-bold uppercase text-[#2d6233]">Option: {item.selectedOption}</p>
           </div>
           <button type="button" onClick={() => onRemove(item.id)} aria-label={`Remove ${item.productName}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-300 hover:bg-red-50 hover:text-red-700">
             <X size={22}/>
           </button>
         </div>
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-lg text-slate-950"><span className="mr-2 text-sm font-bold uppercase text-stone-400">Unit price</span><span className="font-bold">{item.unitPriceUsd ? formatUsdAmount(item.unitPriceUsd) : item.unitPriceLabel}</span></p>
-          <div className="flex h-12 w-48 items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <button type="button" aria-label={`Decrease ${item.productName} quantity`} onClick={() => onUpdateQuantity(item.id, item.quantity - step)} className="grid h-full w-12 place-items-center text-slate-400 hover:bg-slate-50 hover:text-slate-900"><Minus size={17}/></button>
+          <div className="flex h-12 w-full max-w-48 items-center rounded-xl border border-slate-200 bg-white">
+            <button type="button" aria-label={`Decrease ${item.productName} quantity`} onClick={() => onUpdateQuantity(item.id, item.quantity - step)} className="grid h-full w-12 shrink-0 place-items-center rounded-l-xl text-slate-400 hover:bg-slate-50 hover:text-slate-900"><Minus size={17}/></button>
             <input aria-label={`${item.productName} quantity`} type="number" min="1" step={step} value={quantityDraft} onChange={(event) => { setQuantityDraft(event.target.value); const n = Number(event.target.value); if (/^\d+$/.test(event.target.value) && Number.isSafeInteger(n) && n > 0) onUpdateQuantity(item.id, n); }} onBlur={commitQuantity} className="min-w-0 flex-1 border-x border-slate-200 py-3 text-center text-xl font-bold outline-none"/>
-            <button type="button" aria-label={`Increase ${item.productName} quantity`} onClick={() => onUpdateQuantity(item.id, item.quantity + step)} className="grid h-full w-12 place-items-center text-[#2d6233] hover:bg-slate-50"><Plus size={17}/></button>
+            <button type="button" aria-label={`Increase ${item.productName} quantity`} onClick={() => onUpdateQuantity(item.id, item.quantity + step)} className="grid h-full w-12 shrink-0 place-items-center rounded-r-xl text-[#2d6233] hover:bg-slate-50"><Plus size={17}/></button>
           </div>
         </div>
       </div>
