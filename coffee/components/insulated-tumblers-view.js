@@ -6,7 +6,7 @@ import { CollectionProducts } from "@/coffee/components/collection-products";
 import { RfqForm } from "@/coffee/components/rfq-form";
 import { RecentWorkBar } from "@/components/RecentWork";
 import { TumblerProjects } from "@/coffee/components/tumbler-projects";
-export function InsulatedTumblersView({ products, customization }) {
+export function InsulatedTumblersView({ products, customization, copy }) {
     const featured = products[0];
     return (<main className="bg-[#f6f7f5] text-slate-950">
       <section className="relative overflow-hidden bg-emerald-950 text-white sm:min-h-[320px]">
@@ -15,8 +15,8 @@ export function InsulatedTumblersView({ products, customization }) {
         <div className="relative mx-auto flex max-w-7xl items-center px-4 py-6 sm:min-h-[320px] sm:px-6 sm:py-10 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-200 sm:text-sm"><T>{"Custom stainless steel drinkware"}</T></p>
-            <h1 className="mt-2 font-serif text-3xl leading-tight sm:mt-4 sm:text-5xl"><T>{"Tumbler"}</T></h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:mt-5 sm:text-lg sm:leading-8"><T>{"Vacuum-insulated mugs for cafes, lifestyle brands, corporate gifting, and retail programs. Customise the colour, logo, finish, and packaging for your project."}</T></p>
+            <h1 className="mt-2 font-serif text-3xl leading-tight sm:mt-4 sm:text-5xl"><T>{copy.heading}</T></h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/85 sm:mt-5 sm:text-lg sm:leading-8"><T>{copy.intro}</T></p>
             <div className="mt-8 hidden flex-wrap gap-3 sm:flex">
               {featured ? (<Link href={`/coffee-mug/${featured.slug}`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-slate-950"><T>{"Explore a tumbler"}</T><ArrowRight size={18}/>
                 </Link>) : null}
@@ -45,7 +45,7 @@ export function InsulatedTumblersView({ products, customization }) {
           </div>
           <p className="hidden max-w-xl text-slate-600 sm:block"><T>{"Compare capacities and colours, choose your options, and build one inquiry for your full collection."}</T></p>
         </div>
-        <p className="mb-5 text-sm leading-6 text-slate-600"><T>Each size has its own minimum order. You can mix colours within that size.</T></p>
+        <p className="mb-5 text-sm leading-6 text-slate-600"><T>{copy.moqNote}</T></p>
         {products.length ? (<CollectionProducts products={products}/>) : (<div className="rounded-md border border-slate-200 bg-white p-8 text-slate-600"><T>{"The first insulated tumbler is being prepared."}</T></div>)}
       </section>
 

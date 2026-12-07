@@ -1,8 +1,12 @@
 import { InsulatedTumblersView } from "@/coffee/components/insulated-tumblers-view";
 import { getProductsByCollection, getInsulatedTumblerCustomization } from "@/coffee/lib/products";
+import { getTumblerCollectionCopy } from "@/lib/product-content";
 export const revalidate = 3600;
-export const metadata = {title:"Coffee Mug",description:"Wholesale coffee mugs and insulated tumblers. Custom sizes, colours, logo printing and packaging.",alternates:{canonical:"/coffee-mug"}};
+export async function generateMetadata() {
+  const copy = await getTumblerCollectionCopy();
+  return {title:copy.metaTitle,description:copy.metaDescription,alternates:{canonical:"/coffee-mug"}};
+}
 export default async function CoffeeMugPage() {
-  const [products,customization]=await Promise.all([getProductsByCollection(),getInsulatedTumblerCustomization()]);
-  return <InsulatedTumblersView products={products} customization={customization}/>;
+  const [products,customization,copy]=await Promise.all([getProductsByCollection(),getInsulatedTumblerCustomization(),getTumblerCollectionCopy()]);
+  return <InsulatedTumblersView products={products} customization={customization} copy={copy}/>;
 }

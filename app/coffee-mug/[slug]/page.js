@@ -16,6 +16,8 @@ import { buildCoffeeProductJsonLd } from "@/coffee/lib/product-structured-data";
 import { site } from "@/lib/site";
 import { getProductContent } from "@/lib/product-content";
 import { getProductCommercialContent } from "@/coffee/lib/product-commercial-content";
+import { TumblerLogoLinks } from "@/coffee/components/tumbler-logo-links";
+import { applyCmPurchasePreview } from "@/lib/cm-purchase-preview";
 const productBenefitIcons = { artwork: Paintbrush, quote: LockKeyhole, delivery: Truck };
 // Default auto preserves production SSG/ISR and permits request-scoped local
 // preview headers; force-static replaces those headers with an empty store.
@@ -42,7 +44,7 @@ export default async function ProductPage({ params }) {
     if (!product) {
         notFound();
     }
-    const commercialCopy = getProductCommercialContent(product, await getProductContent());
+    const commercialCopy = getProductCommercialContent(product, await applyCmPurchasePreview(await getProductContent()));
     const galleryImages = product.galleryImages?.length ? product.galleryImages : [{ imageUrl: product.imageUrl, alt: product.name }];
     const relatedProducts = await getRelatedProducts(product);
     const category = catalogCategory(product);
@@ -62,6 +64,7 @@ export default async function ProductPage({ params }) {
             <h1 className="font-serif text-2xl leading-tight sm:text-4xl md:mt-3">
               {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
             </h1>
+            <TumblerLogoLinks product={product} uvNote={commercialCopy.uvSidesPriceNote} />
             <p className="mt-4 hidden whitespace-pre-line text-lg text-ink/75 md:block"><T>{product.shortDescription || product.description}</T></p>
           </div>
           <div className="min-w-0 md:col-start-1 md:row-span-2 md:row-start-1">

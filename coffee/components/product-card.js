@@ -6,6 +6,7 @@ import { CurrencyAmount, UsdCurrencyRange } from "./currency-amount";
 import { AddSampleButton } from "./sample-cart";
 import { displayProductName, productCode } from "@/coffee/lib/catalog";
 import { getBasePriceRangeUsd } from "@/coffee/lib/product-pricing";
+import { TumblerLogoLinks } from "./tumbler-logo-links";
 export function ProductCard({ product, priority = false }) {
     const hasPrice = typeof product.fromPriceAud === "number";
     const code = productCode(product);
@@ -39,6 +40,8 @@ export function ProductCard({ product, priority = false }) {
             {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
           </h3>
         </Link>
+
+        <TumblerLogoLinks product={product} compact />
 
         <div className="grid gap-2 pt-1">
           {product.sample ? (<AddSampleButton product={product}/>) : (<Link href={`/coffee-mug/${product.slug}`} prefetch={false} className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:text-emerald-700">

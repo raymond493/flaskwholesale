@@ -3,6 +3,7 @@ import {deliveredPricingField,localizedContentField,colourOptionsField} from "./
 const textFields=["description","shortDescription","specificationsText","faqText","detailText"];
 export const coffeeProduct=defineType({name:"coffeeProduct",title:"Coffee Mug",type:"document",fields:[
   defineField({name:"modelCode",title:"Model / SKU",type:"string"}),
+  defineField({name:"logoMethods",title:"Approved logo methods",type:"array",of:[{type:"string",options:{list:[{title:"UV printing",value:"uv"},{title:"Laser engraving",value:"laser"}]}}]}),
   defineField({name:"colourMixingNote",title:"MOQ and colour mixing note",type:"text"}),
   defineField(deliveredPricingField),defineField(localizedContentField),defineField(colourOptionsField),
   defineField({name:"defaultColorId",title:"Initial selected colour ID",type:"string"}),

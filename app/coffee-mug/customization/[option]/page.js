@@ -99,6 +99,7 @@ export default async function TumblerCustomizationPage({ params }) {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-extrabold">Frequently Asked Questions</h2>
           <div className="mt-7 divide-y divide-slate-200 rounded-md border border-slate-200 bg-white px-5">
+            {page.uvSidesPriceNote && <p className="py-4 text-sm font-semibold text-emerald-800">{page.uvSidesPriceNote}</p>}
             {page.faqs.map((faq) => <details key={faq.question} className="group py-5"><summary className="cursor-pointer list-none pr-8 font-extrabold">{faq.question}</summary><p className="mt-3 leading-7 text-slate-600">{faq.answer}</p></details>)}
           </div>
         </div>
