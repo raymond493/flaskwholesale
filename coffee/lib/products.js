@@ -4,7 +4,7 @@ import { getCM04ColourFields } from "./cm04-colours";
 import { applyCmPurchasePreview } from "../../lib/cm-purchase-preview";
 
 const client = createClient({ projectId: "12npkiv4", dataset: "production", apiVersion: "2026-10-13", useCdn: false });
-const options = { tag: "coffee-catalog-purchase-conditions-20261207", next: { revalidate: 3600, tags: ["coffee-products"] } };
+const options = { tag: "coffee-catalog-logo-methods-20261208", next: { revalidate: 3600, tags: ["coffee-products"] } };
 const projection = `{..., "colorOptions": colorOptions[]{..., "imageUrl": coalesce(image.asset->url,imageUrl)}}`;
 const imageWidth = (url,width,thumbnail=false) => { if (!url) return undefined; const result=new URL(url); if(width)result.searchParams.set("w",String(width));result.searchParams.set("fit","max");result.searchParams.set("fm",thumbnail?"webp":"png");result.searchParams.delete("auto");if(thumbnail)result.searchParams.set("q","95");else result.searchParams.delete("q");return result.toString(); };
 const normalize = (p) => {
