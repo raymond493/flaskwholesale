@@ -31,7 +31,7 @@ function OutdoorCard({ product }) {
       <p className="outdoor-model">{product.modelCode}</p>
       <h3><Link href={href} prefetch={false}>{product.name}</Link></h3>
       <div className="outdoor-card-capacities">{capacities.map(capacity => <span key={capacity}>{capacity}</span>)}</div>
-      <p className="outdoor-card-price">{prices.length ? <><strong>{formatUsdAmount(Math.min(...prices))}{Math.max(...prices) !== Math.min(...prices) ? ` – ${formatUsdAmount(Math.max(...prices))}` : ""}</strong> <small>/ unit</small></> : "Price on request"}</p>
+      <p className="outdoor-card-price">{prices.length ? <><strong>{formatUsdAmount(Math.min(...prices))}{Math.max(...prices) !== Math.min(...prices) ? ` – ${formatUsdAmount(Math.max(...prices))}` : ""}</strong> <small>/ unit{product.priceReferenceQuantity > 0 ? ` at ${product.priceReferenceQuantity} units` : ""}</small></> : "Price on request"}</p>
       <p className="outdoor-card-note">Product only · {product.colors.length} colours</p>
       <Link className="outdoor-details" href={href} prefetch={false}>View Details <span aria-hidden="true">↗</span></Link>
     </div>
@@ -40,28 +40,50 @@ function OutdoorCard({ product }) {
 
 export function OutdoorProduct({ product, products }) {
   const [colourSelection, setColourSelection] = useState(null);
+  const [lidId, setLidId] = useState(product.lidOptions?.[0]?.id);
+  const activeLid = product.lidOptions?.find(lid => lid.id === lidId);
+  const options = product.colorOptions || [];
+  const visibleOptions = activeLid ? options.filter(option => option.lidId === activeLid.id) : options;
   const selectedColor = colourSelection?.color || "";
-  const colorImage = color => product.colorOptions?.find(option => option.label === color)?.imageUrl;
+  const currentPhoto = visibleOptions.find(option => option.label === selectedColor);
+  const colorImage = color => visibleOptions.find(option => option.label === color)?.imageUrl;
+  function chooseLid(id, colour) {
+    const photos = options.filter(option => option.lidId === id);
+    const next = photos.find(option => option.label === colour) || photos[0];
+    setLidId(id);
+    setColourSelection(previous => ({color:next?.label || "", revision:(previous?.revision || 0)+1}));
+    return next?.label || "";
+  }
   const galleryImages = useMemo(() => {
     const images = [...(product.galleryImages || [])];
     const contains = url => images.some(image => image.imageUrl?.split("?")[0] === url?.split("?")[0]);
     if (!contains(product.imageUrl)) images.unshift({ imageUrl: product.imageUrl, alt: product.name });
-    for (const option of product.colorOptions || []) {
+    // Keep the explanatory photos in order. Add the chosen colour on demand.
+    const additional = activeLid ? (currentPhoto ? [currentPhoto] : []) : product.colorOptions || [];
+    for (const option of additional) {
       if (option.imageUrl && !contains(option.imageUrl)) images.push({ imageUrl: option.imageUrl, alt: `${option.label} ${product.modelCode} ${product.name}` });
     }
     return images;
-  }, [product]);
+  }, [product, activeLid, currentPhoto]);
   const selectedImage = selectedColor ? colorImage(selectedColor) || product.imageUrl : undefined;
   return <>
     <div className="outdoor-detail-grid" data-outdoor-model={product.modelCode}>
       <header className="outdoor-product-heading"><p className="outdoor-eyebrow">{product.modelCode} · OUTDOOR DRINKWARE</p><h1>{product.name}</h1></header>
       <div className="outdoor-gallery">
         <ProductGallery key={product.slug} images={galleryImages} videoUrls={product.videoUrls} videoPosterUrl={product.videoPosterUrl} productName={product.name} productSlug={product.slug} selectedImageUrl={selectedImage} imageSelectionKey={colourSelection?.revision} controlledColourSelection/>
-        {selectedColor && !colorImage(selectedColor) ? <p className="outdoor-colour-photo-note">An individual photo is not available for {selectedColor}. The product overview is shown.</p> : null}
+        {activeLid && currentPhoto?.overview ? <p className="outdoor-colour-photo-note">{selectedColor} is shown in the {activeLid.label.toLowerCase()} colour chart.</p> : selectedColor && !colorImage(selectedColor) ? <p className="outdoor-colour-photo-note">An individual photo is not available for {selectedColor}. The product overview is shown.</p> : null}
       </div>
       <div className="outdoor-product-options">
         <p className="outdoor-description">{product.description}</p>
-        <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} variants={product.variants} colors={product.colors} colorOptions={product.colorOptions} moq={product.moq} modelCode={product.modelCode} onColorChange={color => setColourSelection(previous => ({color,revision:(previous?.revision || 0)+1}))} getColorImage={color => colorImage(color) || product.imageUrl} purchaseContext={{kind:"outdoor",unitPriceLabel:"· Product only",priceNote:"Shipping & customization quoted separately.",minimumOrderNote:"Minimum order confirmed with your quote.",askLabel:/tumbler/i.test(product.name)?"Ask about this tumbler":"Ask about this bottle"}}/>
+        <ProductQuoteConfigurator key={product.slug} productId={product.id} productSlug={product.slug} productName={product.name} imageUrl={product.imageUrl} variants={product.variants} colors={activeLid ? visibleOptions.map(option => option.label) : product.colors} colorOptions={visibleOptions} moq={product.moq} modelCode={product.modelCode} onColorChange={color => setColourSelection(previous => ({color,revision:(previous?.revision || 0)+1}))} getColorImage={color => colorImage(color) || product.imageUrl} purchaseContext={{
+          kind: "outdoor",
+          activeLid, lidOptions: product.lidOptions, chooseLid,
+          referenceQuantity: product.priceReferenceQuantity,
+          unitPriceLabel: product.priceReferenceQuantity > 0 ? `· Product only at ${product.priceReferenceQuantity} units` : "· Product only",
+          priceNote: "Shipping & customization quoted separately.",
+          minimumOrderNote: "Minimum order confirmed with your quote.",
+          askLabel: /tumbler/i.test(product.name) ? "Ask about this tumbler" : "Ask about this bottle",
+        }}/>
         <ul className="outdoor-features">{product.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
       </div>
     </div>

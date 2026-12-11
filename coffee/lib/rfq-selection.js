@@ -1,8 +1,13 @@
 import { cleanVariantName } from "./product-pricing.js";
 import { productCode } from "./catalog.js";
 
+export function sizeWithLid(size, lid) {
+  return lid ? `${size} / ${lid}` : size;
+}
+
 export function rfqProductOptions(product) {
-  return [...new Set((product?.variants || []).map((variant) => cleanVariantName({ ...variant, name: variant.name || variant.size || "" })).filter(Boolean))];
+  const sizes = [...new Set((product?.variants || []).map((variant) => cleanVariantName({ ...variant, name: variant.name || variant.size || "" })).filter(Boolean))];
+  return product?.lidOptions?.length ? sizes.flatMap(size => product.lidOptions.map(lid => sizeWithLid(size, lid.label))) : sizes;
 }
 
 function normalizedOption(value) {

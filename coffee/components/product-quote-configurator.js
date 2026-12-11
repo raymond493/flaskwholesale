@@ -14,6 +14,7 @@ import { trackTumblerFunnelEvent } from "@/coffee/lib/tumbler-funnel-analytics";
 import { cm04ColourSlug, cm04SelectedImage, getCM04ColourOption } from "@/coffee/lib/cm04-colours";
 import { colourImageCache } from "@/coffee/lib/colour-image-cache";
 import { commercialMarketNote } from "@/coffee/lib/product-commercial-content";
+import { sizeWithLid } from "@/coffee/lib/rfq-selection";
 
 export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy, purchaseContext, onColorChange, getColorImage }) {
     const t = useSiteTranslation();
@@ -26,6 +27,8 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     }
     const options = useMemo(() => (variants.length ? variants : [{ name: "Standard", size: "Standard", material: "", wallType: "", moq }]).map((variant, index) => ({
         id: `${index}-${variant.size}`,
+        // Older outdoor inquiry lists stored Sanity's row-0, row-1, etc. as numbers.
+        inquiryKey: variant._key?.replace(/^row-(\d+)$/, "$1") ?? String(index),
         size: variant.size,
         originalName: variant.name || variant.size,
         label: cleanVariantName(variant),
@@ -46,13 +49,15 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     const delivered = purchaseContext?.kind === "outdoor" ? null : getTumblerDeliveryEstimate(model, { name: selected?.label, size: selected?.size }, currency, deliveredPricing);
     const destinationNote = delivered ? commercialMarketNote(commercialCopy, currency) : null;
     const displayedMinimum = model ? selected?.minimumOrder : moq;
-    const [quantity, setQuantity] = useState("1");
+    const [quantity, setQuantity] = useState(() => String(purchaseContext?.referenceQuantity || 1));
     const validQuantity = () => /^\d+$/.test(quantity) && Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0 ? Number(quantity) : 1;
     const selectedQuantity = validQuantity();
+    const lid = purchaseContext?.activeLid;
+    const selectedOption = selected && sizeWithLid(selected.originalName, lid?.label);
     useEffect(() => {
-        if (!selected) return;
-        updateProductSelection({ productId, productSlug, productName, selectedOption: selected.originalName, quantity: selectedQuantity, color: selectedColor });
-    }, [productId, productSlug, productName, selected?.originalName, selectedQuantity, selectedColor, updateProductSelection]);
+        if (!selectedOption) return;
+        updateProductSelection({ productId, productSlug, productName, selectedOption, quantity: selectedQuantity, color: selectedColor });
+    }, [productId, productSlug, productName, selectedOption, selectedQuantity, selectedColor, updateProductSelection]);
     const priceRange = getBasePriceRangeUsd(fromPriceLabel, variants);
     const hasPrice = typeof fromPriceAud === "number" || typeof selected?.priceUsd === "number" || Boolean(fromPriceLabel);
     const basePrice = priceRange
@@ -67,7 +72,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
     function askAboutProduct() {
         if (!selected) return;
         document.dispatchEvent(new CustomEvent("flaskwholesale:quote-selection", {
-            detail: { productId, productSlug, productName, selectedOption: selected.originalName, quantity: String(validQuantity()), color: selectedColor }
+            detail: { productId, productSlug, productName, selectedOption, quantity: String(validQuantity()), color: selectedColor }
         }));
         trackTumblerFunnelEvent("ask_about_product", { product_model: purchaseContext?.kind === "outdoor" ? modelCode : productSlug });
         const form = document.getElementById("rfq-form");
@@ -78,12 +83,12 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
         if (!selected)
             return;
         addItem({
-            id: purchaseContext?.kind === "outdoor" ? `${productId}:${options.indexOf(selected)}:${selectedColor}` : `${productSlug}::${selected.id}::${selectedColor}`,
+            id: purchaseContext?.kind === "outdoor" ? [productId, selected.inquiryKey, ...(lid ? [lid.id] : []), selectedColor].join(":") : `${productSlug}::${selected.id}::${selectedColor}`,
             productId,
             productSlug,
             productName,
             imageUrl: getColorImage?.(selectedColor) || cm04SelectedImage(productSlug, selectedColor, imageUrl, cm04Options),
-            selectedOption: [purchaseContext?.kind === "outdoor" ? selected.originalName : selected.label, selectedColor].filter(Boolean).join(" · "),
+            selectedOption: [purchaseContext?.kind === "outdoor" ? selectedOption : selected.label, selectedColor].filter(Boolean).join(" · "),
             unitPriceUsd: selected.priceUsd,
             unitPriceLabel: selected.priceUsd ? `Unit price ${formatUsd(selected.priceUsd)} / pc` : fromPriceLabel || "Price on request",
             quantity: validQuantity(),
@@ -100,6 +105,12 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
       {displayedMinimum > 0 ? <p className="mt-2 text-sm text-slate-500"><T>{"Minimum order:"}</T>{" "}{displayedMinimum.toLocaleString("en-US")}{" "}<T>{"units"}</T></p> : null}
       {!(displayedMinimum > 0) && purchaseContext?.minimumOrderNote ? <p className="mt-2 text-sm text-slate-500">{purchaseContext.minimumOrderNote}</p> : null}
 
+      {lid && <fieldset className="mt-5">
+        <legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>Lid style</T></legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {purchaseContext.lidOptions.map(option => <button key={option.id} type="button" aria-pressed={lid.id === option.id} onClick={() => setSelectedColor(purchaseContext.chooseLid(option.id, selectedColor))} className={`rounded-full border px-4 py-2 text-sm ${lid.id === option.id ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>{option.label}</button>)}
+        </div>
+      </fieldset>}
       {options.length ? (<fieldset className="mt-7">
           <legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Size / style"}</T></legend>
           <div className="mt-3 grid max-h-[25rem] grid-cols-2 gap-2 overflow-y-auto sm:pr-1">

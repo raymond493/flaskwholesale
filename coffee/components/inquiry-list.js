@@ -177,7 +177,7 @@ function InquiryRow({ item, onUpdateQuantity, onRemove }) {
     const { formatUsdAmount } = useCurrency();
     return (<article className="grid grid-cols-[92px_minmax(0,1fr)] gap-4 py-6 first:pt-0 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6">
       <div className="relative aspect-square overflow-hidden rounded-md bg-slate-50">
-        <ResponsiveProductImage src={item.imageUrl} alt="" sizes="120px" className="object-contain"/>
+        {item.imageUrl ? <ResponsiveProductImage src={item.imageUrl} alt="" sizes="120px" className="object-contain"/> : null}
       </div>
       <div className="min-w-0">
         <div className="flex min-w-0 items-start justify-between gap-3">

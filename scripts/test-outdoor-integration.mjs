@@ -5,10 +5,33 @@ import { localRfqPreview } from "../lib/local-rfq-preview.js";
 import { prepareRfq, createRfqHandler } from "../coffee/lib/rfq-server.js";
 import { analyticsPage, analyticsContext, trackAnalyticsEvent, leadAnalyticsPayload } from "../lib/analytics.js";
 import { captureTumblerAttribution } from "../coffee/lib/inquiry-attribution.js";
-import { buildTumblerRfqSubmission, remainingInquiryItems } from "../coffee/lib/rfq-selection.js";
+import { buildTumblerRfqSubmission, remainingInquiryItems, rfqProductOptions, rfqRowFromSelection } from "../coffee/lib/rfq-selection.js";
 const file=process.argv[2];if(!file)throw Error("Pass local preview fixture path");
 const data=JSON.parse(await readFile(file,"utf8")),env={NODE_ENV:"development",FLASK_OUTDOOR_PREVIEW_FILE:file};
-assert.equal(data.products.length,7);assert.equal(data.products.reduce((n,p)=>n+p.variants.length,0),14);
+assert.equal(data.products.length,7);
+const ob01=data.products.find(p=>p.modelCode==="OB-01");
+const otherOutdoorModels=data.products.filter(p=>p!==ob01);
+assert.equal(otherOutdoorModels.reduce((n,p)=>n+p.variants.length,0),10);
+if (ob01.priceReferenceQuantity) {
+  assert.equal(ob01.priceReferenceQuantity,50);
+  assert.deepEqual(ob01.variants.map(v=>v._key),["ob-01-650ml","ob-01-1000ml","ob-01-1200ml"]);
+  assert.deepEqual(ob01.variants.map(v=>v.priceUsd),[4.30,4.78,5.02]);
+  assert.deepEqual(ob01.lidOptions.map(l=>l.id),["spout","loop"]);
+  const product={...ob01,id:ob01._id.replace(/^drafts\./,"")};
+  const choices=rfqProductOptions(product);
+  assert.equal(choices.length,6);
+  for (const lid of product.lidOptions) {
+    assert.ok(product.colorOptions.some(c=>c.lidId===lid.id && c.label==="Black" && c.imageUrl));
+    const option="32oz (1000ml) / "+lid.label;
+    assert.ok(choices.includes(option));
+    const row=rfqRowFromSelection({productId:product.id,selectedOption:option,color:"Black",quantity:50},[product]);
+    assert.equal(row.option,option);
+    const message=buildTumblerRfqSubmission({},[row],[product]);
+    assert.equal(message.submission.inquiryItems[0].selectedOption,option+" · Black");
+  }
+} else {
+  assert.equal(ob01.variants.length,4);
+}
 const ob07=data.products.find(p=>p.modelCode==="OB-07");assert.equal(ob07.sourcePublishedId,"outdoor-ob-01");assert.equal(ob07.slug,"outdoor-drinkware");
 for(const hostname of ["public.example","flaskwholesale.com","localhost.evil.example"])assert.equal(localPreviewAllowed(env,hostname),false);
 for(const mode of [{...env,NODE_ENV:"production"},{...env,VERCEL:"1"}])assert.equal(await readOutdoorPreview(mode,"localhost"),null);
@@ -34,4 +57,4 @@ runtime.location.href=origin+"/coffee-mug";trackAnalyticsEvent("page_view",{},ru
 for(const hostname of ["localhost","127.0.0.1","preview.vercel.app"]){assert.equal(trackAnalyticsEvent("generate_lead",{}, {...runtime,location:{...runtime.location,hostname}}),false);}
 assert.doesNotThrow(()=>trackAnalyticsEvent("view_item",{items:{}},runtime));
 assert.equal(analyticsPage(origin+"/coffee-mug?utm_campaign=promo&utm_term=555-123-4567&email=x"),origin+"/coffee-mug?utm_campaign=promo");
-console.log("PASS outdoor integration: 7/14/OB07 identity; strict local/prod/URL+Host guards; multi-model RFQ through fake receiver; source/referrer/PII event boundary and sensitive-path chain. Network send is an injected fake, no customer delivery or GA ingest.");
+console.log("PASS outdoor integration, including OB-01 sizes, OB-07 identity, preview isolation, inquiry submission and analytics.");
