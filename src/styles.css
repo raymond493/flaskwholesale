@@ -212,6 +212,11 @@ a{color:inherit;text-decoration:none}
   .dropdown a{min-height:40px;display:flex;align-items:center}
   body:has(.menu.is-open) .whatsapp{visibility:hidden}
 }
+/* Between phone and tablet layouts, keep the 44px menu button in view. */
+@media (min-width:580.01px) and (max-width:624.98px){
+  .header .nav{gap:8px}
+  .header .nav .brand{min-width:0;flex-shrink:1}
+}
 @media(max-width:580px){
   .nav{height:64px;gap:12px}
   .menu{top:64px;left:14px;right:14px;max-height:calc(100dvh - 102px);padding:14px 18px}
