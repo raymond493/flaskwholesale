@@ -7,6 +7,7 @@ export const packagingCategories = [
 const tumblerProductCodes = {
     "16oz-25oz-insulated-stainless-steel-tumbler-with-metal-straw": "CM-16",
     "12oz-stainless-steel-insulated-milk-mug-with-inner-scale": "CM-01",
+    "14oz-stainless-steel-insulated-coffee-mug": "CM-02",
     "12oz-stainless-steel-insulated-coffee-mug": "CM-02",
     "12oz-stainless-steel-insulated-coffee-mug-with-handle": "CM-03",
     "25oz-large-capacity-insulated-tumbler-with-handle": "CM-14",
