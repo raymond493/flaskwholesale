@@ -5,6 +5,7 @@ export const packagingCategories = [
 ];
 // Stable model numbers shown before each insulated tumbler title.
 const tumblerProductCodes = {
+    "12oz-380ml-flip-top-stainless-steel-coffee-tumbler": "CM-17",
     "16oz-25oz-insulated-stainless-steel-tumbler-with-metal-straw": "CM-16",
     "12oz-stainless-steel-insulated-milk-mug-with-inner-scale": "CM-01",
     "14oz-stainless-steel-insulated-coffee-mug": "CM-02",
@@ -27,6 +28,9 @@ const tumblerProductCodes = {
 export function productCode(slug, cmsModelCode) {
     if (typeof slug === "object" && slug) return slug.modelCode || tumblerProductCodes[slug.slug];
     return cmsModelCode || tumblerProductCodes[slug];
+}
+export function usesColourSwatches(code) {
+    return code === "CM-05" || code === "CM-17";
 }
 export function catalogCategory(product) {
     const groups = product.collectionSlugs || [];

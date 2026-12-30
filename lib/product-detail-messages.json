@@ -234,20 +234,15 @@
     "304 Edelstahlgehäuse, wie vom Lieferanten angekündigt",
     "304 corps en acier inoxydable tel que annoncé par le fournisseur"
   ],
-  "304 stainless steel inner / 201 stainless steel outer": [
-    "304 acero inoxidable interior / 201 acero inoxidable exterior",
-    "304 Edelstahl innen / 201 Edelstahl außen",
-    "304 acier inoxydable intérieur / 201 acier inoxydable extérieur"
+  "304 stainless steel lining": [
+    "Interior de acero inoxidable 304",
+    "Innenwand aus Edelstahl 304",
+    "Intérieur en inox 304"
   ],
   "304 stainless steel interior": [
     "interior de acero inoxidable 304",
     "Innenausstattung aus Edelstahl 304",
     "304 intérieur en acier inoxydable"
-  ],
-  "304 stainless steel interior / 201 stainless steel exterior": [
-    "304 interior de acero inoxidable / 201 exterior de acero inoxidable",
-    "304 Edelstahl innen / 201 Edelstahl außen",
-    "304 intérieur en acier inoxydable / 201 extérieur en acier inoxydable"
   ],
   "304 stainless steel interior with a durable coloured exterior": [
     "interior de acero inoxidable 304 con un exterior de color duradero",
