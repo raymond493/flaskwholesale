@@ -6,7 +6,7 @@ import { applyCmPurchasePreview } from "../../lib/cm-purchase-preview";
 
 const client = createClient({ projectId: "12npkiv4", dataset: "production", apiVersion: "2026-10-13", useCdn: false });
 const options = { tag: "coffee-catalog-cm08-20261229", next: { revalidate: 3600, tags: ["coffee-products"] } };
-const catalogOptions = { ...options, tag: "coffee-catalog-cm17-lining" };
+const catalogOptions = { ...options, tag: "coffee-catalog-cm05-video-67929750" };
 const refreshedModels = new Set(["CM-01", "CM-02", "CM-05", "CM-09", "CM-17"]);
 const projection = `{..., "colorOptions": colorOptions[]{..., "imageUrl": coalesce(image.asset->url,imageUrl)}}`;
 const imageWidth = (url,width,thumbnail=false) => { if (!url) return undefined; const result=new URL(url); if(width)result.searchParams.set("w",String(width));result.searchParams.set("fit","max");result.searchParams.set("fm",thumbnail?"webp":"png");result.searchParams.delete("auto");if(thumbnail)result.searchParams.set("q","95");else result.searchParams.delete("q");return result.toString(); };
