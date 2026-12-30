@@ -21,6 +21,8 @@ export function ProductGallery({ images, videoUrls = emptyMediaOptions, videoPos
     const viewer = useRef(null);
     const exactColourGallery = productSlug === cm04ColourSlug;
     const current = media[active] || media[0];
+    // The colour chart has printed labels across the middle of the image.
+    const isColourChart = current?.image?._key === "colour-chart";
     const colourPreviews = useMemo(() => media.filter(entry => entry.type === "image" && entry.image.colorId && entry.image.previewImageUrl).map(entry => entry.image), [media]);
     useEffect(() => {
         if (!exactColourGallery || warmingStarted.current || navigator.connection?.saveData) return;
@@ -132,8 +134,8 @@ export function ProductGallery({ images, videoUrls = emptyMediaOptions, videoPos
               : <ResponsiveProductImage src={current.image.previewImageUrl || current.image.imageUrl} alt={current.image.alt || productName} priority sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)" quality={78} className="object-contain"/>}
           </>) : null}
         {media.length > 1 ? (<>
-            <GalleryArrow label="Previous media" side="left" onClick={() => move(-1)}><ChevronLeft size={22}/></GalleryArrow>
-            <GalleryArrow label="Next media" side="right" onClick={() => move(1)}><ChevronRight size={22}/></GalleryArrow>
+            <GalleryArrow label="Previous media" side="left" aboveLabels={isColourChart} onClick={() => move(-1)}><ChevronLeft size={22}/></GalleryArrow>
+            <GalleryArrow label="Next media" side="right" aboveLabels={isColourChart} onClick={() => move(1)}><ChevronRight size={22}/></GalleryArrow>
           </>) : null}
       </div>
 
@@ -172,8 +174,9 @@ function youtubeEmbedUrl(videoId) {
 function youtubeThumbnailUrl(videoId) {
     return "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg";
 }
-function GalleryArrow({ label, side, onClick, fixed = false, children }) {
-    return (<button type="button" onClick={(event) => { event.stopPropagation(); onClick(); }} aria-label={label} className={(fixed ? "fixed" : "absolute") + " top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/95 p-2.5 text-slate-900 shadow-md " + (side === "left" ? "left-4" : "right-4")}>
+function GalleryArrow({ label, side, onClick, fixed = false, aboveLabels = false, children }) {
+    const position = aboveLabels ? "absolute top-1 sm:top-3" : (fixed ? "fixed" : "absolute") + " top-1/2 -translate-y-1/2";
+    return (<button type="button" onClick={(event) => { event.stopPropagation(); onClick(); }} aria-label={label} className={position + " z-20 rounded-full bg-white/95 p-2.5 text-slate-900 shadow-md " + (side === "left" ? "left-4" : "right-4")}>
       {children}
     </button>);
 }
