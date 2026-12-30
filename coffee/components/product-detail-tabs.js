@@ -7,8 +7,8 @@ const tabs = [
     { id: "faq", label: "FAQ" },
     { id: "description", label: "Description" }
 ];
-export function ProductDetailTabs({ specificationsText, faqText, detailText }) {
-    const t=useSiteTranslation();
+export function ProductDetailTabs({ modelCode, specificationsText, faqText, detailText }) {
+    const t=useSiteTranslation(modelCode);
     specificationsText=(specificationsText || "").split("\n").map(t).join("\n");faqText=(faqText || "").split("\n").map(t).join("\n");detailText=(detailText || "").split("\n").map(t).join("\n");
     const [activeTab, setActiveTab] = useState("specifications");
     const specItems = useMemo(() => parseSpecItems(specificationsText), [specificationsText]);

@@ -49,6 +49,8 @@ export default async function ProductPage({ params }) {
     const relatedProducts = await getRelatedProducts(product);
     const category = catalogCategory(product);
     const code = productCode(product);
+    const isCM05 = code === "CM-05";
+    const showMaterial = !isCM05 || product.variants.some(variant => variant.material?.trim());
     const categoryLabel = category === "insulated-tumblers" ? "Coffee Mug" : packagingCategories.find((entry) => entry.slug === category)?.label || "Products";
     const hasSpecificVariants = product.variants.some((variant) => variant.material !== "Food-grade paper or plastic" || variant.wallType !== "Custom");
     const productJsonLd = buildCoffeeProductJsonLd(product, galleryImages, site.origin, code);
@@ -56,11 +58,11 @@ export default async function ProductPage({ params }) {
       {productJsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}/> : null}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 pt-4 text-xs text-slate-500 sm:px-6 sm:pt-6 sm:text-sm lg:px-8">
-          <Link href="/" prefetch={false}>Home</Link> <span aria-hidden="true">/</span> <Link href="/coffee-mug" prefetch={false}>{categoryLabel}</Link> <span aria-hidden="true">/</span> <span className="text-slate-800 sm:hidden">{code || "Product"}</span><span className="hidden text-slate-800 sm:inline">{displayProductName(product.name)}</span>
+          <Link href="/" prefetch={false}>Home</Link> <span aria-hidden="true">/</span> <Link href="/coffee-mug" prefetch={false}>{categoryLabel}</Link> <span aria-hidden="true">/</span> <span className="text-slate-800 sm:hidden">{code || "Product"}</span><span className="hidden text-slate-800 sm:inline">{isCM05 ? <LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText> : displayProductName(product.name)}</span>
         </div>
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-4 sm:gap-8 sm:px-6 sm:py-10 md:grid-cols-2 md:grid-rows-[auto_1fr] md:items-start lg:px-8">
           <div className="min-w-0 md:col-start-2 md:row-start-1">
-            <p className="hidden text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus md:block">{product.eyebrow}</p>
+            <p className="hidden text-sm font-bold uppercase tracking-[0.2em] text-eucalyptus md:block">{isCM05 ? <T modelCode={code}>{product.eyebrow}</T> : product.eyebrow}</p>
             <h1 className="font-serif text-2xl leading-tight sm:text-4xl md:mt-3">
               {code ? `${code} ` : ""}<LocalizedProductText code={code} field="title">{displayProductName(product.name)}</LocalizedProductText>
             </h1>
@@ -84,11 +86,11 @@ export default async function ProductPage({ params }) {
         </div>
       </section>
 
-      <ProductDetailTabs specificationsText={product.specificationsText} faqText={product.faqText} detailText={product.detailText}/>
+      <ProductDetailTabs modelCode={code} specificationsText={product.specificationsText} faqText={product.faqText} detailText={product.detailText}/>
 
       <section className={`mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:px-8 ${hasSpecificVariants ? "md:grid-cols-[0.9fr_1.1fr]" : ""}`}>
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">Why brands choose it</h2>
+          <h2 className="text-2xl font-bold">{isCM05 ? <T>Why brands choose it</T> : "Why brands choose it"}</h2>
           <div className="mt-4 grid gap-3">
             {product.features.map((feature) => (<div key={feature} className="flex items-center gap-3 rounded-md bg-white p-4 shadow-sm">
                 <CheckCircle2 className="text-eucalyptus" size={20}/>
@@ -97,22 +99,22 @@ export default async function ProductPage({ params }) {
           </div>
         </div>
         {hasSpecificVariants ? <div className="min-w-0 rounded-lg bg-white p-5 shadow-sm">
-          <h2 className="text-2xl font-bold">Available specs</h2>
+          <h2 className="text-2xl font-bold">{isCM05 ? <T>Available specs</T> : "Available specs"}</h2>
           <div className="mt-4 max-w-full overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
+            <table className={showMaterial ? "w-full min-w-[560px] text-left text-sm" : "w-full text-left text-sm"}>
               <thead className="bg-cream">
                 <tr>
-                  <th className="p-3">Size</th>
-                  <th className="p-3">Wall type</th>
-                  <th className="p-3">Material</th>
+                  <th className="p-3">{isCM05 ? <T>Size</T> : "Size"}</th>
+                  <th className="p-3">{isCM05 ? <T>Wall type</T> : "Wall type"}</th>
+                  {showMaterial && <th className="p-3">Material</th>}
                   {product.moq > 0 ? <th className="p-3">MOQ</th> : null}
                 </tr>
               </thead>
               <tbody>
                 {product.variants.map((variant) => (<tr key={`${variant.name}-${variant.wallType}`} className="border-b border-black/10">
                     <td className="p-3 font-semibold"><T>{variant.size}</T></td>
-                    <td className="p-3"><T>{variant.wallType}</T></td>
-                    <td className="p-3"><T>{variant.material}</T></td>
+                    <td className="p-3"><T modelCode={code}>{variant.wallType}</T></td>
+                    {showMaterial && <td className="p-3"><T>{variant.material}</T></td>}
                     {product.moq > 0 ? <td className="p-3">{variant.moq.toLocaleString("en-AU")}</td> : null}
                   </tr>))}
               </tbody>
@@ -121,6 +123,7 @@ export default async function ProductPage({ params }) {
         </div> : null}
       </section>
 
+      {isCM05 && <TumblerProjects model={code} />}
       <section id="quote" className="bg-white py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <RfqForm key={product.slug} products={products} defaultProduct={product}/>
@@ -133,7 +136,7 @@ export default async function ProductPage({ params }) {
             {relatedProducts.map((entry) => <ProductCard key={entry.id} product={entry}/>)}
           </div>
         </section>) : null}
-      <TumblerProjects model={code} />
+      {!isCM05 && <TumblerProjects model={code} />}
     </main>);
 }
 function Trust({ icon: Icon, label }) {

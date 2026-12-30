@@ -17,7 +17,7 @@ import { commercialMarketNote } from "@/coffee/lib/product-commercial-content";
 import { sizeWithLid } from "@/coffee/lib/rfq-selection";
 
 export function ProductQuoteConfigurator({ productId, productSlug, productName, imageUrl, fromPriceLabel, fromPriceAud, variants, colors = [], colorOptions = [], defaultColorId, moq, modelCode, deliveredPricing, colourMixingNote, commercialCopy, purchaseContext, onColorChange, getColorImage }) {
-    const t = useSiteTranslation();
+    const t = useSiteTranslation(modelCode);
     const { addItem, updateProductSelection } = useInquiryList();
     const { rates, currency, formatAudAmount, formatUsdAmount } = useCurrency();
     const availableColors = useMemo(() => colors || [], [colors]);
@@ -116,12 +116,12 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
           <div className="mt-3 grid max-h-[25rem] grid-cols-2 gap-2 overflow-y-auto sm:pr-1">
             {options.map((option) => {
                 const active = option.id === selected?.id;
-                const label = ["12oz-stainless-steel-insulated-milk-mug-with-inner-scale", "280ml-380ml-double-wall-insulated-coffee-tumbler", "second-generation-380ml-510ml-stainless-steel-coffee-tumbler"].includes(productSlug) ? splitVariantLabel(option.label) : {primary:option.label,secondary:""};
+                const label = model === "CM-05" || ["12oz-stainless-steel-insulated-milk-mug-with-inner-scale", "280ml-380ml-double-wall-insulated-coffee-tumbler", "second-generation-380ml-510ml-stainless-steel-coffee-tumbler"].includes(productSlug) ? splitVariantLabel(option.label) : {primary:option.label,secondary:""};
                 return (<button key={option.id} type="button" aria-pressed={active} onClick={() => chooseOption(option.id)} className={`relative min-h-[5rem] rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 sm:p-4 ${active ? "border-emerald-800 bg-emerald-50/60 shadow-sm" : "border-slate-200 bg-white hover:border-slate-400"}`}>
                   {active ? <Check className="absolute right-3 top-3 text-emerald-800" size={18} aria-hidden="true"/> : null}
                   <span className="block pr-7 text-base font-bold text-slate-950">{label.primary}{label.secondary ? <span className="ml-1 inline-block text-xs font-normal text-slate-500">{label.secondary}</span> : null}</span>
                   <span className="mt-2 flex flex-wrap items-baseline gap-x-1 gap-y-0.5 text-base text-slate-600">
-                    {typeof fromPriceAud === "number" || typeof option.priceUsd === "number" || fromPriceLabel ? <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400"><T>{"Unit price"}</T></span> : null}
+                    {typeof fromPriceAud === "number" || typeof option.priceUsd === "number" || fromPriceLabel ? <span className={model === "CM-05" ? "whitespace-nowrap text-sm font-semibold uppercase tracking-[0.08em] text-slate-500" : "whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400"}><T>{"Unit price"}</T></span> : null}
                     <span className="whitespace-nowrap">{typeof fromPriceAud === "number" ? formatAudAmount(fromPriceAud) : typeof option.priceUsd === "number" ? formatUsdAmount(option.priceUsd) : fromPriceLabel || "Price on request"}</span>
                   </span>
                 </button>);
@@ -129,7 +129,16 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
           </div>
         </fieldset>) : null}
 
-      {availableColors.length ? <fieldset className="mt-6 min-w-0"><legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Colour"}</T></legend><div className="mt-3 flex min-w-0 flex-wrap gap-2">{cm04Options.length ? cm04Options.map((option) => <button key={option.id} type="button" aria-pressed={selectedColor === option.label} onPointerEnter={() => prepareColour(option)} onFocus={() => prepareColour(option)} onPointerDown={() => prepareColour(option)} onClick={() => chooseColor(option.label)} style={{ borderColor: selectedColor === option.label ? "var(--brand)" : "#dce3df", backgroundColor: selectedColor === option.label ? "#fff0e9" : "#fff", color: selectedColor === option.label ? "var(--brand-dark)" : "#17211f" }} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"><span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/10" style={{ background: option.id === "stainless-steel" ? "linear-gradient(120deg,#838a8f 0%,#e5e8e9 35%,#a5adb1 60%,#d9dddf 100%)" : option.hex }} /><span>{option.label}</span></button>) : availableColors.map((color) => <button key={color} type="button" aria-pressed={selectedColor === color} onClick={() => chooseColor(color)} className={`rounded-full border px-4 py-2 text-sm ${selectedColor === color ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>{color}</button>)}</div></fieldset> : null}
+      {availableColors.length ? <fieldset className="mt-6 min-w-0"><legend className="text-sm font-bold uppercase tracking-[0.16em] text-slate-900"><T>{"Colour"}</T></legend><div className="mt-3 flex min-w-0 flex-wrap gap-2">{cm04Options.length ? cm04Options.map((option) => <button key={option.id} type="button" aria-pressed={selectedColor === option.label} onPointerEnter={() => prepareColour(option)} onFocus={() => prepareColour(option)} onPointerDown={() => prepareColour(option)} onClick={() => chooseColor(option.label)} style={{ borderColor: selectedColor === option.label ? "var(--brand)" : "#dce3df", backgroundColor: selectedColor === option.label ? "#fff0e9" : "#fff", color: selectedColor === option.label ? "var(--brand-dark)" : "#17211f" }} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"><span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/10" style={{ background: option.id === "stainless-steel" ? "linear-gradient(120deg,#838a8f 0%,#e5e8e9 35%,#a5adb1 60%,#d9dddf 100%)" : option.hex }} /><span>{option.label}</span></button>) : availableColors.map((color) => {
+          const swatch = model === "CM-05" && colorOptions.find(option => option.label === color);
+          const style = swatch
+            ? "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+            : "rounded-full border px-4 py-2 text-sm";
+          return <button key={color} type="button" aria-pressed={selectedColor === color} onClick={() => chooseColor(color)} className={`${style} ${selectedColor === color ? "border-emerald-800 bg-emerald-50 font-semibold text-emerald-900" : "border-slate-200"}`}>
+            {swatch && <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-black/15" style={{ background: swatch.hex }} />}
+            {swatch ? t(color) : color}
+          </button>;
+        })}</div></fieldset> : null}
 
       {model && colourMixingNote ? <p id="tumbler-quantity-note" className="mt-5 text-sm leading-6 text-slate-600"><T>{colourMixingNote}</T></p> : null}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -164,7 +173,7 @@ export function ProductQuoteConfigurator({ productId, productSlug, productName, 
           <a href="#product-options" className="min-w-0 flex-1">
             <span className="block text-sm text-slate-500">{hasPrice ? `Unit price · ${currency}` : "Wholesale quote"}</span>
             <span className="block truncate text-lg font-bold text-slate-950">{hasPrice ? displayPrice : "Price on request"}</span>
-            <span className="block truncate text-xs text-slate-500">{[selected?.label, selectedColor, `${quantity} ${selectedQuantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · ")}</span>
+            <span className="block truncate text-xs text-slate-500">{[selected?.label, model === "CM-05" ? t(selectedColor) : selectedColor, `${quantity} ${selectedQuantity === 1 ? "unit" : "units"}`].filter(Boolean).join(" · ")}</span>
           </a>
           <button type="button" onClick={addToInquiry} className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-bold text-white"><T>{"Add to inquiry"}</T><ClipboardPlus size={18}/></button>
         </div>

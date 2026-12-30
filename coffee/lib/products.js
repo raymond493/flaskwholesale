@@ -1,11 +1,12 @@
 import { createClient } from "@sanity/client";
 import { coffeeSlug, cm02CmsSlug, cm02Slug } from "../../lib/site-url.mjs";
-import { catalogVariants } from "./catalog";
+import { catalogVariants, productCode } from "./catalog";
 import { getCM04ColourFields } from "./cm04-colours";
 import { applyCmPurchasePreview } from "../../lib/cm-purchase-preview";
 
 const client = createClient({ projectId: "12npkiv4", dataset: "production", apiVersion: "2026-10-13", useCdn: false });
 const options = { tag: "coffee-catalog-cm08-20261229", next: { revalidate: 3600, tags: ["coffee-products"] } };
+const cm05Options = { ...options, tag: "coffee-catalog-cm05-push-button" };
 const projection = `{..., "colorOptions": colorOptions[]{..., "imageUrl": coalesce(image.asset->url,imageUrl)}}`;
 const imageWidth = (url,width,thumbnail=false) => { if (!url) return undefined; const result=new URL(url); if(width)result.searchParams.set("w",String(width));result.searchParams.set("fit","max");result.searchParams.set("fm",thumbnail?"webp":"png");result.searchParams.delete("auto");if(thumbnail)result.searchParams.set("q","95");else result.searchParams.delete("q");return result.toString(); };
 const normalize = (p) => {
@@ -14,13 +15,13 @@ const normalize = (p) => {
   return { ...source, id: p._id, variants: catalogVariants(p), colors: p.colors || [], tags: p.tags || [], features: p.features || [], galleryImages: p.galleryImages || [], videoUrls: p.videoUrls || [], ...getCM04ColourFields(source) };
 };
 export async function getProductsByCollection() {
-  const products = await client.fetch('*[_type == "coffeeProduct" && isActive != false && hidden != true]'+projection, {}, options);
+  const products = await client.fetch('*[_type == "coffeeProduct" && isActive != false && hidden != true]'+projection, {}, cm05Options);
   const approved = await Promise.all(products.map(applyCmPurchasePreview));
   return approved.map(normalize).sort((a,b) => (a.collectionRanks?.find(r=>r.slug === "insulated-tumblers")?.position ?? 999) - (b.collectionRanks?.find(r=>r.slug === "insulated-tumblers")?.position ?? 999) || a.name.localeCompare(b.name));
 }
 export const getProducts = getProductsByCollection;
 export async function getProductBySlug(slug) {
-  const p = await client.fetch('*[_type == "coffeeProduct" && isActive != false && hidden != true && slug == $slug][0]'+projection, {slug: slug === cm02Slug ? cm02CmsSlug : slug}, options);
+  const p = await client.fetch('*[_type == "coffeeProduct" && isActive != false && hidden != true && slug == $slug][0]'+projection, {slug: slug === cm02Slug ? cm02CmsSlug : slug}, productCode(slug) === "CM-05" ? cm05Options : options);
   return p ? normalize(await applyCmPurchasePreview(p)) : null;
 }
 // Slugs are unchanged by a local purchasing preview; keep static param discovery request-independent.
